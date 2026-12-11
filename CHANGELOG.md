@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Recipes tab: hovering over a crafter shows where they are (the zone from the guild roster), also for the same player's online character, plus what a click does.
+- Members tab, Players view: the column next to the name shows the zone of online members instead of the data age; the tooltip no longer shows "confirmed ... ago" either.
+
 ## 0.21.0 (2026-11-28)
 
 - **Unknown in guild:** a new switch in the Recipes tab lists the recipes nobody in the guild knows yet, with the skill at which each turns grey. The game lists every recipe of a profession in its profession window, learned or not; open each of your professions there once. The lists are kept for your whole account, so your alts' professions count too.

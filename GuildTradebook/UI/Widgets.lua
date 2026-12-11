@@ -286,6 +286,20 @@ function W.CrafterShort(c, star)
 	return name
 end
 
+-- Tooltip line with where a crafter entry (Index.Crafters) is: the zone of
+-- the character, or of the same person's online character; nil if unknown.
+function W.CrafterZone(c)
+	local L = ns.L
+	if c.online then
+		local zone = ns.Roster.ZoneOf(c.guid)
+		return zone and L.ZONE_LINE:format(zone)
+	elseif c.via then
+		local zone = ns.Roster.ZoneOf(c.via.guid)
+		return zone and L.ZONE_LINE_VIA:format(zone, coloredName(c.via.name, c.via.class) .. "|cffffffff")
+	end
+	return nil
+end
+
 -- "Anna (online, 3d)" style label for a crafter entry from Index.Crafters.
 function W.CrafterLabel(c)
 	local L = ns.L

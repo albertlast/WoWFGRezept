@@ -630,6 +630,24 @@ local function build(content)
 				W.SendTell(target)
 			end
 		end)
+		-- Where the crafter is (online), and what a click does.
+		row:SetScript("OnEnter", function(self)
+			local c = self.data
+			if not c or c.text then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(W.CrafterShort(c), 1, 1, 1)
+			local zone = W.CrafterZone(c)
+			if zone then GameTooltip:AddLine(zone, 1, 1, 1) end
+			local target, reason = Index.ContactFor(c)
+			if target then
+				GameTooltip:AddLine(c.via and L.CLICK_WHISPER_VIA:format(Util.ShortName(c.via.name)) or L.CLICK_WHISPER, 0.6, 0.6, 0.6)
+			elseif reason then
+				GameTooltip:AddLine(reason, 0.6, 0.6, 0.6)
+			end
+			GameTooltip:AddLine(L.RIGHT_CLICK_OPTIONS, 0.6, 0.6, 0.6)
+			GameTooltip:Show()
+		end)
+		row:SetScript("OnLeave", GameTooltip_Hide)
 	end, function(row, data)
 		row.data = data
 		row.text:SetText(data.text or W.CrafterLabel(data))

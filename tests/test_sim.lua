@@ -1196,6 +1196,22 @@ test("online state: messages prove online, failed whispers offline, both expire;
 	falsy(R.KnownOffline(x.guid))
 end)
 
+test("zone: from the roster while online, none offline or after a logout message", function()
+	local world = H.NewWorld()
+	local me = world:AddChar({ guid = guid(1), name = "Anna" })
+	local x = world:AddChar({ guid = guid(2), name = "Bert", zone = "Tanaris" })
+	local c = world:Login(me.guid)
+	world:Run(30)
+	local R = c.ns.Roster
+	falsy(R.ZoneOf(x.guid), "offline")
+	world:Login(x.guid)
+	c:Fire("GUILD_ROSTER_UPDATE")
+	world:Run(R.REFRESH_MIN_GAP + 2)
+	eq(R.ZoneOf(x.guid), "Tanaris")
+	R.Note(x.guid, false, false) -- logout message, roster not refreshed yet
+	falsy(R.ZoneOf(x.guid), "gone offline")
+end)
+
 -- Account linking (Features/Link.lua) ------------------------------------------
 
 local function logHas(client, text)

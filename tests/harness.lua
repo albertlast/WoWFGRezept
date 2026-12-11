@@ -674,7 +674,7 @@ function H.NewClient(world, char)
 		-- staleRoster: the roster keeps showing the character online after
 		-- a logout (the server's roster is behind).
 		local online = world.online[c.guid] ~= nil or c.addonOff or (c.staleRoster and c.wasOnline) or false
-		return c.rosterName or c.name, "Member", 1, c.level, c.class, "", "", "", online, 0, c.class,
+		return c.rosterName or c.name, "Member", 1, c.level, c.class, online and (c.zone or "Durotar") or "", "", "", online, 0, c.class,
 			0, 0, false, false, 0, c.guid
 	end
 	env.GetGuildRosterLastOnline = function() return 0, 0, 1, 0 end

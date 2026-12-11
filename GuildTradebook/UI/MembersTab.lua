@@ -554,18 +554,18 @@ end
 local searchText = ""
 
 --[[
-Players view layout (window 760 wide, list about 714): name and the age of
-the data in the name button, then the profession columns at fixed places, so
+Players view layout (window 760 wide, list about 714): name and the zone
+(online members, from the guild roster) in the name button, then the profession columns at fixed places, so
 they line up from row to row. Primary: two columns, rank then name (or
 specialization; too long is cut with "..."). Secondary: one column per
 profession, rank only, the profession named in the header above the list.
 ]]
-local NAME_WIDTH, AGE_WIDTH = 150, 38
-local MEMBER_BUTTON_WIDTH = 4 + NAME_WIDTH + 4 + AGE_WIDTH
+local NAME_WIDTH, ZONE_WIDTH = 150, 100
+local MEMBER_BUTTON_WIDTH = 4 + NAME_WIDTH + 4 + ZONE_WIDTH
 local GROUP_BUTTON_WIDTH = 248
 local COLUMNS_X = MEMBER_BUTTON_WIDTH + 6
 local RANK_WIDTH = 50
-local PRIMARY_WIDTH, SECONDARY_WIDTH = 255, 120
+local PRIMARY_WIDTH, SECONDARY_WIDTH = 224, 120
 local HEADER_HEIGHT = 18
 local COLUMNS = 3 -- the most columns: one per secondary profession
 
@@ -673,7 +673,7 @@ local function build(content)
 		return fs
 	end
 	title(4, NAME_WIDTH):SetText(L.COL_CHARACTER)
-	title(4 + NAME_WIDTH + 4, AGE_WIDTH + 4):SetText(L.COL_CONFIRMED)
+	title(4 + NAME_WIDTH + 4, ZONE_WIDTH + 4):SetText(L.COL_ZONE)
 	ui.columnTitles = {}
 	for i = 1, COLUMNS do ui.columnTitles[i] = title(columnX(i, false)) end
 	ui.toggle = CreateFrame("Button", nil, ui.header, "UIPanelButtonTemplate")
@@ -730,9 +730,8 @@ local function build(content)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText(tip, 1, 1, 1)
 			if data.kind == "member" then
-				if data.ver > 0 then
-					GameTooltip:AddLine(L.CONFIRMED_AGO:format(Util.FormatAge(ns.Now() - data.ver)), 0.6, 0.6, 0.6)
-				end
+				local zone = data.guid and ns.Roster.ZoneOf(data.guid)
+				if zone then GameTooltip:AddLine(L.ZONE_LINE:format(zone), 1, 1, 1) end
 				for _, line in ipairs(data.details or {}) do
 					GameTooltip:AddLine(line, 1, 1, 1)
 				end
@@ -842,7 +841,7 @@ local function build(content)
 		row.name:ClearAllPoints()
 		local member = data.kind == "member"
 		row.nameButton:SetWidth(member and MEMBER_BUTTON_WIDTH or GROUP_BUTTON_WIDTH)
-		row.age:SetWidth(member and AGE_WIDTH or 90)
+		row.age:SetWidth(member and ZONE_WIDTH or 90)
 		showColumns(row, member and data or nil)
 		if data.kind == "group" or data.kind == "info" or data.kind == "scan" then
 			local label = data.kind == "group" and ((data.open and ICON_OPEN or ICON_CLOSED) .. data.label) or data.text
@@ -872,8 +871,8 @@ local function build(content)
 			row.age:SetText(data.right or "")
 			row.profs:SetText(data.extra or "")
 		else
-			-- Only the age here; "confirmed ... ago" is in the tooltip.
-			row.age:SetText(data.ver > 0 and Util.FormatAge(ns.Now() - data.ver) or "")
+			-- Where the member is (online only).
+			row.age:SetText(data.guid and ns.Roster.ZoneOf(data.guid) or "")
 			row.profs:SetText("")
 		end
 	end)

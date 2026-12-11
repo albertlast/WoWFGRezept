@@ -2,7 +2,7 @@ local _, ns = ...
 
 local Util = ns.Util
 local Roster = {
-	members = {},   -- [guid] = { name, online, sharedOnline, rosterOnline, level, class, index }
+	members = {},   -- [guid] = { name, online, sharedOnline, rosterOnline, level, class, index, zone }
 	byName = {},    -- ["Name-Realm"] = guid
 	realNames = {}, -- [guid] = "Name-Realm" seen on the member's addon messages
 	ready = false,  -- roster fully loaded; membership answers are trustworthy
@@ -177,6 +177,15 @@ function Roster.LastOnlineAge(guid)
 	return (((years * 12 + months) * 30 + days) * 24 + hours) * 3600
 end
 
+-- Where an online member is: the roster's zone, read with every refresh
+-- (so up to REFRESH_MIN_GAP behind). nil while offline, and while only a
+-- login message says online (the roster's zone is then the old one).
+function Roster.ZoneOf(guid)
+	local m = guid and Roster.members[guid]
+	if not (m and m.online and m.rosterOnline) then return nil end
+	return m.zone
+end
+
 -- Server-side profession membership -------------------------------------------
 -- The guild club data names each member's two primary professions. It reports
 -- every rank as 1, so it is only used to spot primary professions a member no
@@ -259,10 +268,11 @@ function Roster.Refresh()
 	local members, byName = {}, {}
 	local changed = false -- membership: someone joined or left
 	for i = 1, count do
-		local name, _, _, level, _, _, _, _, online, _, classFile, _, _, _, _, _, guid = GetGuildRosterInfo(i)
+		local name, _, _, level, _, zone, _, _, online, _, classFile, _, _, _, _, _, guid = GetGuildRosterInfo(i)
 		if name and guid then
 			name = Util.NormalizeName(name)
 			online = online and true or false
+			if Util.IsSecret(zone) or zone == "" then zone = nil end
 			local m = previousMembers[guid]
 			if m then
 				if m.rosterOnline ~= nil and m.rosterOnline ~= online then
@@ -271,9 +281,9 @@ function Roster.Refresh()
 					if a and a.online ~= online then Roster.announced[guid] = nil end
 					if e and e.online ~= online then Roster.evidence[guid] = nil end
 				end
-				m.name, m.rosterOnline, m.level, m.class, m.index = name, online, level, classFile, i
+				m.name, m.rosterOnline, m.level, m.class, m.index, m.zone = name, online, level, classFile, i, zone
 			else
-				m = { name = name, rosterOnline = online, level = level, class = classFile, index = i }
+				m = { name = name, rosterOnline = online, level = level, class = classFile, index = i, zone = zone }
 				changed = true
 			end
 			applyOnline(guid, m)
