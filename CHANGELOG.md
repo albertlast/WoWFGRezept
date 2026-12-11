@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.22.0 (2026-12-11)
 
 - Recipes tab: hovering over a crafter shows where they are (the zone from the guild roster), also for the same player's online character, plus what a click does.
 - Members tab, Players view: the column next to the name shows the zone of online members instead of the data age; the tooltip no longer shows "confirmed ... ago" either.

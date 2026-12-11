@@ -29,7 +29,7 @@ Built for **World of Warcraft: Forever** (interface 16001). Available in English
 
 ## Recipes
 
-Every recipe the guild can craft, grouped like the profession window (profession > category). Search by recipe or item name, or filter by profession. Select a recipe to see who can craft it (online first, click to whisper) and the reagents with how many you have against how many you need; with Auctionator installed also the material cost, and at the auction house a button that searches the reagents. At a mailbox, **right-click a crafter to mail them the reagents**: the addon splits the stacks and fills in the mail, you click Send. The switch **Unknown in guild** shows the recipes nobody in the guild knows yet.
+Every recipe the guild can craft, grouped like the profession window (profession > category). Search by recipe or item name, or filter by profession. Select a recipe to see who can craft it (online first, hover to see where they are, click to whisper) and the reagents with how many you have against how many you need; with Auctionator installed also the material cost, and at the auction house a button that searches the reagents. At a mailbox, **right-click a crafter to mail them the reagents**: the addon splits the stacks and fills in the mail, you click Send. The switch **Unknown in guild** shows the recipes nobody in the guild knows yet.
 
 ![Recipes tab](https://raw.githubusercontent.com/albertlast/WoWFGRezept/main/docs/screenshots/recipes.png)
 
@@ -49,7 +49,7 @@ Mark the recipes you want. When a guild member who can craft one comes online, y
 
 ## Members
 
-See who shares what and how fresh it is. The **Professions** view shows who is close to the skill cap and which profession your guild still lacks; the **Players** view lists every player with their characters and their professions in fixed columns, with skill levels, specializations (Dragonscale Leatherworking, Gnomish Engineering, ...) and crafting cooldowns (you can choose not to share yours). Cooldowns are kept up to date without opening the profession window, the Salt Shaker included. Alts are grouped under one player, and members without the addon show up with the professions the server reports.
+See who shares what and how fresh it is. The **Professions** view shows who is close to the skill cap and which profession your guild still lacks; the **Players** view lists every player with their characters, the zone of those online and their professions in fixed columns, with skill levels, specializations (Dragonscale Leatherworking, Gnomish Engineering, ...) and crafting cooldowns (you can choose not to share yours). Cooldowns are kept up to date without opening the profession window, the Salt Shaker included. Alts are grouped under one player, and members without the addon show up with the professions the server reports.
 
 ![Members tab, Professions view](https://raw.githubusercontent.com/albertlast/WoWFGRezept/main/docs/screenshots/members-professions.png)
 
@@ -87,18 +87,23 @@ Source code and issues: https://github.com/albertlast/WoWFGRezept
 Questions or bugs? Use the comments, the GitHub issues or message the author.
 ```
 
-## File upload (0.21.0)
+## File upload (0.22.0)
 
-Done by the release workflow (tag `v0.21.0`); for a manual upload:
+Done by the release workflow (tag `v0.22.0`); for a manual upload:
 
-- File: `dist/GuildTradebook-0.21.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
+- File: `dist/GuildTradebook-0.22.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
 - Release type: Release
-- Display name: `0.21.0`
+- Display name: `0.22.0`
 - Game version: World of Warcraft: Forever; the TOC says `## Interface: 16001`
 
 ### Changelog (Markdown)
 
 ```markdown
+## 0.22.0
+
+- Recipes tab: hover over a crafter to see where they are (their zone from the guild roster).
+- Members tab, Players view: the column next to the name shows the zone of online members instead of the data age.
+
 ## 0.21.0
 
 - **Unknown in guild:** a new switch in the Recipes tab lists the recipes nobody in the guild knows yet. Open each of your professions once in the profession window; lists of other professions come from guild members running 0.21.0 or later.
@@ -197,7 +202,7 @@ Gebaut für **World of Warcraft: Forever** (Interface 16001). Auf Englisch und D
 
 ## Rezepte
 
-Alle Rezepte, die die Gilde herstellen kann, gruppiert wie im Berufsfenster (Beruf > Kategorie). Suche nach Rezept- oder Gegenstandsnamen oder filtere nach Beruf. Ein Klick auf ein Rezept zeigt, wer es herstellt (online zuerst, Klick zum Anflüstern) und die Materialien mit dem, was du hast, und dem, was du brauchst; mit Auctionator auch die Materialkosten und im Auktionshaus einen Button, der die Materialien sucht. Am Briefkasten **schickt ein Rechtsklick auf einen Hersteller ihm die Materialien per Post**: Das Addon teilt die Stapel und füllt den Brief aus, du klickst auf Senden. Der Schalter **In der Gilde unbekannt** zeigt die Rezepte, die in der Gilde noch niemand kennt.
+Alle Rezepte, die die Gilde herstellen kann, gruppiert wie im Berufsfenster (Beruf > Kategorie). Suche nach Rezept- oder Gegenstandsnamen oder filtere nach Beruf. Ein Klick auf ein Rezept zeigt, wer es herstellt (online zuerst, mit der Maus darüber siehst du, wo sie sind, Klick zum Anflüstern) und die Materialien mit dem, was du hast, und dem, was du brauchst; mit Auctionator auch die Materialkosten und im Auktionshaus einen Button, der die Materialien sucht. Am Briefkasten **schickt ein Rechtsklick auf einen Hersteller ihm die Materialien per Post**: Das Addon teilt die Stapel und füllt den Brief aus, du klickst auf Senden. Der Schalter **In der Gilde unbekannt** zeigt die Rezepte, die in der Gilde noch niemand kennt.
 
 ![Reiter Rezepte](https://raw.githubusercontent.com/albertlast/WoWFGRezept/main/docs/screenshots/recipes.png)
 
@@ -217,7 +222,7 @@ Markiere die Rezepte, die du haben willst. Sobald ein Gildenmitglied online komm
 
 ## Mitglieder
 
-Wer teilt was, und wie aktuell sind die Daten? Die Ansicht **Berufe** zeigt, wer kurz vor der Maximalstufe steht und welcher Beruf in der Gilde noch fehlt; die Ansicht **Spieler** listet jeden Spieler mit seinen Charakteren und den Berufen in festen Spalten, mit Skillstufen, Spezialisierungen (etwa in Lederverarbeitung, Schmiedekunst oder Ingenieurskunst) und Abklingzeiten (deine eigenen kannst du für dich behalten). Die Abklingzeiten bleiben aktuell, ohne dass du das Berufsfenster öffnest, auch die des Salzstreuers. Twinks sind unter einem Spieler zusammengefasst, und Mitglieder ohne das Addon erscheinen mit den Berufen, die der Server meldet.
+Wer teilt was, und wie aktuell sind die Daten? Die Ansicht **Berufe** zeigt, wer kurz vor der Maximalstufe steht und welcher Beruf in der Gilde noch fehlt; die Ansicht **Spieler** listet jeden Spieler mit seinen Charakteren, der Zone der gerade eingeloggten und den Berufen in festen Spalten, mit Skillstufen, Spezialisierungen (etwa in Lederverarbeitung, Schmiedekunst oder Ingenieurskunst) und Abklingzeiten (deine eigenen kannst du für dich behalten). Die Abklingzeiten bleiben aktuell, ohne dass du das Berufsfenster öffnest, auch die des Salzstreuers. Twinks sind unter einem Spieler zusammengefasst, und Mitglieder ohne das Addon erscheinen mit den Berufen, die der Server meldet.
 
 ![Reiter Mitglieder, Ansicht Berufe](https://raw.githubusercontent.com/albertlast/WoWFGRezept/main/docs/screenshots/members-professions.png)
 
@@ -258,6 +263,11 @@ Fragen oder Fehler? Schreib einen Kommentar, ein GitHub-Issue oder melde dich be
 ### Changelog (Markdown)
 
 ```markdown
+## 0.22.0
+
+- Reiter Rezepte: Mit der Maus über einem Hersteller siehst du, wo er gerade ist (die Zone aus der Gildenliste).
+- Reiter Mitglieder, Ansicht Spieler: Die Spalte neben dem Namen zeigt bei Mitgliedern, die online sind, die Zone statt des Alters der Daten.
+
 ## 0.21.0
 
 - **In der Gilde unbekannt:** Ein neuer Schalter im Reiter Rezepte listet die Rezepte, die in der Gilde noch niemand kennt. Öffne jeden deiner Berufe einmal im Berufsfenster; die Listen anderer Berufe kommen von Gildenmitgliedern mit Version 0.21.0 oder neuer.
