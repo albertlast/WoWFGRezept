@@ -276,6 +276,7 @@ function H.NewWorld(opts)
 		charDBs = {},      -- [guid] = per-character saved DB
 		chat = {},         -- guild chat lines { from, text }
 		online = {},       -- [guid] = client
+		onlineOrder = {},  -- guids in login order (see EachOnline)
 		messages = 0,
 		badWhispers = 0,   -- whispers to a name no online character has
 		repeatedFailures = 0, -- failed whispers sent after the sender already got "No player named" for that name
@@ -311,10 +312,31 @@ function H.NewWorld(opts)
 		return c
 	end
 
+	--[[
+	Online clients in login order, from a snapshot (a login or logout during
+	the loop does not disturb it). Never pairs(self.online) where the order
+	matters: Lua 5.4 seeds string hashes per process, so the order of GUID
+	keys changed from run to run, and with it which client acted first and
+	drew which random number. Simulations then failed now and then.
+	]]
+	function world:EachOnline()
+		local list = {}
+		for _, guid in ipairs(self.onlineOrder) do
+			local client = self.online[guid]
+			if client then list[#list + 1] = { guid, client } end
+		end
+		local i = 0
+		return function()
+			i = i + 1
+			local entry = list[i]
+			if entry then return entry[1], entry[2] end
+		end
+	end
+
 	function world:AddToGuild(guid)
 		self.chars[guid].inGuild = true
 		table.insert(self.order, guid)
-		for _, client in pairs(self.online) do
+		for _, client in self:EachOnline() do
 			client:Fire("GUILD_ROSTER_UPDATE")
 		end
 	end
@@ -324,7 +346,7 @@ function H.NewWorld(opts)
 		for i, g in ipairs(self.order) do
 			if g == guid then table.remove(self.order, i) break end
 		end
-		for _, client in pairs(self.online) do
+		for _, client in self:EachOnline() do
 			client:Fire("GUILD_ROSTER_UPDATE")
 		end
 	end
@@ -451,7 +473,7 @@ function H.NewWorld(opts)
 		if channel == "WHISPER" then
 			local found = false
 			local full = target:find("-", 1, true) and target or (target .. "-" .. from.char.realm)
-			for guid in pairs(self.online) do
+			for guid in self:EachOnline() do
 				local c = self.chars[guid]
 				if c.name == full and not c.unwhisperable and (self.spaceWhispers or not c.name:find(" ")) then
 					found = true
@@ -477,7 +499,7 @@ function H.NewWorld(opts)
 		if addressee then
 			self.addressed = self.addressed + 1
 		end
-		for guid, client in pairs(self.online) do
+		for guid, client in self:EachOnline() do
 			local c = self.chars[guid]
 			local ok = guid ~= from.guid and c.partition == from.char.partition and c.inGuild
 			if channel == "WHISPER" then
@@ -513,7 +535,7 @@ function H.NewWorld(opts)
 		for guid, c in pairs(self.chars) do
 			if c.name == fromName then fromGUID = guid end
 		end
-		for guid, client in pairs(self.online) do
+		for guid, client in self:EachOnline() do
 			if self.chars[guid].name == full then
 				self.clock:Add(self.latency, function()
 					client:Fire("CHAT_MSG_WHISPER", text, fromName, "", "", fromName, "", 0, 0, "", 0, 0, fromGUID)
@@ -530,7 +552,7 @@ function H.NewWorld(opts)
 		for guid, c in pairs(self.chars) do
 			if c.name == fromName then fromGUID = guid end
 		end
-		for guid, client in pairs(self.online) do
+		for guid, client in self:EachOnline() do
 			local shown = fromName
 			if self.chatNameFormats and guid ~= fromGUID then
 				shown = fromName:gsub("%-.*$", "") .. "-" .. guid
@@ -546,15 +568,23 @@ function H.NewWorld(opts)
 		char.addonOff = nil
 		local client = H.NewClient(self, char)
 		self.online[guid] = client
+		self:SetOnlineOrder(guid, true)
 		client:Boot()
 		char.wasOnline = true
-		for _, other in pairs(self.online) do
+		for _, other in self:EachOnline() do
 			if other ~= client then
 				other:Fire("CHAT_MSG_SYSTEM", "|Hplayer:" .. char.name .. "|h[" .. char.name .. "]|h has come online.")
 				if not self.slowRoster then other:Fire("GUILD_ROSTER_UPDATE") end
 			end
 		end
 		return client
+	end
+
+	function world:SetOnlineOrder(guid, online)
+		for i, g in ipairs(self.onlineOrder) do
+			if g == guid then table.remove(self.onlineOrder, i) break end
+		end
+		if online then table.insert(self.onlineOrder, guid) end
 	end
 
 	function world:Logout(guid)
@@ -564,9 +594,10 @@ function H.NewWorld(opts)
 		self.charDBs[guid] = client.env.GuildTradebookCharDB
 		client.env.dead = true
 		self.online[guid] = nil
+		self:SetOnlineOrder(guid, false)
 		-- quietLogout: no "has gone offline" message reaches the others.
 		if not client.char.quietLogout then
-			for _, other in pairs(self.online) do
+			for _, other in self:EachOnline() do
 				other:Fire("CHAT_MSG_SYSTEM", client.char.name .. " has gone offline.")
 			end
 		end
@@ -710,7 +741,7 @@ function H.NewClient(world, char)
 		SendAddonMessage = function(prefix, text, channel, target)
 			local reached = false
 			local full = target and (target:find("-", 1, true) and target or (target .. "-" .. char.realm))
-			for guid, other in pairs(world.online) do
+			for guid, other in world:EachOnline() do
 				local c = world.chars[guid]
 				local ok
 				if channel == "GUILD" then

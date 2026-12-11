@@ -2108,12 +2108,15 @@ local function listWorld(seed, opts)
 	local c = world:AddChar({ guid = guid(3), name = "Cleo", version = "0.21.0" })
 	local cc = world:Login(c.guid)
 	local clients = { c = cc }
-	for key, char in pairs({ a = a, o = o, b = b }) do
-		clients[key] = world:Login(char.guid)
+	-- Fixed order (pairs over string keys changes from run to run).
+	local chars = { a = a, o = o, b = b }
+	for _, key in ipairs({ "a", "o", "b" }) do
+		if chars[key] then clients[key] = world:Login(chars[key].guid) end
 	end
 	world:Run(60)
-	for key, client in pairs(clients) do
-		if key ~= "c" and not (opts.unscanned and opts.unscanned[key]) then client:OpenTradeSkill(ALCHEMY) end
+	for _, key in ipairs({ "a", "o", "b" }) do
+		local client = clients[key]
+		if client and not (opts.unscanned and opts.unscanned[key]) then client:OpenTradeSkill(ALCHEMY) end
 	end
 	world:Run(120)
 	-- Who Cleo asks.
