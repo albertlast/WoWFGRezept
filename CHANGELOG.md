@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.23.0 (2026-12-13)
 
 - Fix: reagent amounts changed by a server-side update (no new game version) stayed on the old values. Opening the profession window now reads every recipe again, learned or not; looking at a recipe reads your own client's data once per session; reagents from other guild members are asked for again from an online crafter after 6 hours. Before, the first copy from the guild stayed forever.
 

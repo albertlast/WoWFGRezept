@@ -87,18 +87,22 @@ Source code and issues: https://github.com/albertlast/WoWFGRezept
 Questions or bugs? Use the comments, the GitHub issues or message the author.
 ```
 
-## File upload (0.22.0)
+## File upload (0.23.0)
 
-Done by the release workflow (tag `v0.22.0`); for a manual upload:
+Done by the release workflow (tag `v0.23.0`); for a manual upload:
 
-- File: `dist/GuildTradebook-0.22.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
+- File: `dist/GuildTradebook-0.23.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
 - Release type: Release
-- Display name: `0.22.0`
+- Display name: `0.23.0`
 - Game version: World of Warcraft: Forever; the TOC says `## Interface: 16001`
 
 ### Changelog (Markdown)
 
 ```markdown
+## 0.23.0
+
+- Fix: reagent amounts changed in game by a server update stayed on the old values. Opening the profession window or looking at a recipe now reads them again, and amounts from other guild members are refreshed from an online crafter after 6 hours.
+
 ## 0.22.0
 
 - Recipes tab: hover over a crafter to see where they are (their zone from the guild roster).
@@ -263,6 +267,10 @@ Fragen oder Fehler? Schreib einen Kommentar, ein GitHub-Issue oder melde dich be
 ### Changelog (Markdown)
 
 ```markdown
+## 0.23.0
+
+- Fix: Reagenzmengen, die das Spiel per Server-Update geändert hat, blieben auf den alten Werten. Das Berufsfenster und das Ansehen eines Rezepts lesen sie jetzt neu ein, und Mengen von anderen Gildenmitgliedern werden nach 6 Stunden bei einem Hersteller, der online ist, aufgefrischt.
+
 ## 0.22.0
 
 - Reiter Rezepte: Mit der Maus über einem Hersteller siehst du, wo er gerade ist (die Zone aus der Gildenliste).
