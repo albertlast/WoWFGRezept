@@ -591,13 +591,10 @@ function Scanner.ScanTradeSkill()
 			listed[#listed + 1] = recipeID
 		end
 		if craftable and not info.learned then
-			-- Facts once per game version: item, grey skill and category
-			-- for the "Unknown in guild" list. Without reagents they came
-			-- from someone else (LIST), not from this client.
-			local fact = ns.db.recipeFacts[recipeID]
-			if not fact or fact.build ~= build or not fact.reagents then
-				fact = Scanner.ResolveFact(recipeID, info)
-			end
+			-- Item, grey skill and category for the "Unknown in guild" list,
+			-- and the reagents. Read every scan like the learned ones: a
+			-- server-side update can change recipes within a game version.
+			local fact = Scanner.ResolveFact(recipeID, info)
 			-- No schematic: grey skill and category from the recipe info.
 			if not fact then
 				local partial = {}

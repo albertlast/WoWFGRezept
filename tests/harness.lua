@@ -919,8 +919,9 @@ function H.NewClient(world, char)
 		GetRecipeSchematic = function(rid)
 			for _, p in pairs(char.profs) do
 				if p.recipes and p.recipes[rid] then
+					-- world.reagentQty: the server changed the recipe.
 					return { outputItemID = p.recipes[rid], reagentSlotSchematics = {
-						{ reagents = { { itemID = 2589 } }, quantityRequired = 2, required = true },
+						{ reagents = { { itemID = 2589 } }, quantityRequired = world.reagentQty or 2, required = true },
 					} }
 				end
 			end

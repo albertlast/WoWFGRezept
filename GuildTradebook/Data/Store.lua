@@ -992,11 +992,17 @@ end
 -- recipeFacts[recipeID] = { item = outputItemID (0 = none), enchant = bool,
 --                           reagents = { {itemID, qty, optional(0/1)}, ... } | nil, build,
 --                           cat = categoryID | nil,
---                           trivial = skill at which the recipe turns grey | nil }
+--                           trivial = skill at which the recipe turns grey | nil,
+--                           loc = true: the reagents were read from this client,
+--                           at = when remote reagents arrived (now passed in) }
 -- Facts are static game data, not ownership data, so any source may fill them.
--- A local API result overrides remote values.
+-- A local API result overrides remote values. Reagents can change with a
+-- server-side update (no new client build): remote ones are replaced by newer
+-- remote ones (Features/Reagents.lua asks again after a while), until this
+-- client reads them itself. Facts stored by builds before 0.23 have no `loc`
+-- and count as remote.
 
-function Store.SetFact(db, recipeID, fact, isLocal, build)
+function Store.SetFact(db, recipeID, fact, isLocal, build, now)
 	local cur = db.recipeFacts[recipeID]
 	if not cur then
 		cur = {}
@@ -1021,9 +1027,14 @@ function Store.SetFact(db, recipeID, fact, isLocal, build)
 		changed = changed or cur.trivial ~= fact.trivial
 		cur.trivial = fact.trivial
 	end
-	if fact.reagents and (isLocal or not cur.reagents) then
+	if fact.reagents and (isLocal or not cur.loc) then
 		cur.reagents = fact.reagents
 		changed = true
+		if isLocal then
+			cur.loc, cur.at = true, nil
+		elseif now then
+			cur.at = now
+		end
 	end
 	if isLocal or not cur.build then
 		cur.build = build

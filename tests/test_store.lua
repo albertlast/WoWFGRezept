@@ -359,6 +359,25 @@ test("facts: local beats remote, remote only fills gaps", function()
 	falsy(Store.FactFromWire({ 1, 7, 0, { 2589, 0, 0 } }), "zero quantity rejected")
 end)
 
+test("facts: remote reagents replace older remote ones, never the client's own", function()
+	local db = Store.InitDB(nil)
+	Store.SetFact(db, 1, { reagents = { { 2589, 2, 0 } } }, false, "1.60", 100)
+	eq(db.recipeFacts[1].at, 100)
+	falsy(db.recipeFacts[1].loc)
+	Store.SetFact(db, 1, { reagents = { { 2589, 3, 0 } } }, false, "1.60", 200)
+	eq(db.recipeFacts[1].reagents[1][2], 3, "newer remote replaces remote")
+	eq(db.recipeFacts[1].at, 200)
+	Store.SetFact(db, 1, { reagents = { { 2589, 4, 0 } } }, true, "1.60")
+	truthy(db.recipeFacts[1].loc)
+	eq(db.recipeFacts[1].at, nil)
+	Store.SetFact(db, 1, { reagents = { { 2589, 5, 0 } } }, false, "1.60", 300)
+	eq(db.recipeFacts[1].reagents[1][2], 4, "the client's own reagents stay")
+	-- Stored by an older build: no `loc`, counts as remote.
+	db.recipeFacts[2] = { item = 7, reagents = { { 2589, 2, 0 } }, build = "1.60" }
+	Store.SetFact(db, 2, { reagents = { { 2589, 6, 0 } } }, false, "1.60", 400)
+	eq(db.recipeFacts[2].reagents[1][2], 6)
+end)
+
 test("player ID: malformed IDs are rejected on the wire", function()
 	local w = Store.ToWire(rec(A, 100))
 	w[7] = "not-an-id"

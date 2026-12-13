@@ -64,7 +64,7 @@ local P = {
 	peers = {},         -- [guid] = GetTime(): seen sending addon messages
 	sync = nil,         -- { partner (guid), answered, tried = {[guid]}, attempts }
 	accepted = {},      -- [newcomer guid] = true: someone already accepted (election)
-	factAsk = {},       -- [recipeID] = true: facts we are about to request
+	factAsk = {},       -- [recipeID] = facts we are about to request: true from anyone, false only from a crafter
 	factRequested = {}, -- [recipeID] = GetTime() of the last request
 	pushQueue = {},     -- [guid] = true: account alts to broadcast with the next PushOwn
 	guildSenders = {},  -- [guid] = GetTime() of their last record broadcast (P.MinorDelay)
@@ -668,26 +668,28 @@ end
 
 -- Facts ------------------------------------------------------------------------
 
--- Ask an online crafter (who scanned the recipe and has its facts); at most
--- once a minute per recipe.
-function P.RequestFacts(recipeIDs)
+-- Ask an online crafter (who scanned the recipe and has its facts), else
+-- any partner; at most once a minute per recipe. crafterOnly: a refresh of
+-- known reagents, only a crafter has newer ones.
+function P.RequestFacts(recipeIDs, crafterOnly)
 	local now = GetTime()
 	for _, rid in ipairs(recipeIDs) do
 		local last = P.factRequested[rid]
 		if not last or now - last > 60 then
-			P.factAsk[rid] = true
+			-- A wanted fact stays wanted if a refresh asks for it too.
+			P.factAsk[rid] = P.factAsk[rid] == true or not crafterOnly
 			P.factRequested[rid] = now
 		end
 	end
 	if not next(P.factAsk) then return end
 	ns.Debounce("Q", 0.5, function()
 		local byTarget = {}
-		for rid in pairs(P.factAsk) do
+		for rid, anyone in pairs(P.factAsk) do
 			local target
 			for _, c in ipairs(ns.Index.Crafters(rid)) do
 				if c.online and not c.isSelf then target = c.guid break end
 			end
-			target = target or pickPartner({}, false)
+			if not target and anyone then target = pickPartner({}, false) end
 			if target then
 				byTarget[target] = byTarget[target] or {}
 				if #byTarget[target] < P.MAX_FACTS then
@@ -992,7 +994,7 @@ handlers.F = function(msg)
 	local build = ns.Scanner.BuildKey()
 	for _, w in ipairs(msg.f) do
 		local rid, fact = Store.FactFromWire(w)
-		if rid and Store.SetFact(ns.db, rid, fact, false, build) then
+		if rid and Store.SetFact(ns.db, rid, fact, false, build, ns.Now()) then
 			changed = true
 		end
 	end

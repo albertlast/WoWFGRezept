@@ -1653,6 +1653,46 @@ test("reagents are fetched from the guild on demand", function()
 	truthy(fact.reagents and fact.reagents[1][1] == 2589, "reagents received")
 end)
 
+test("reagents changed on the server: the client reads its own at once, remote ones are asked again later", function()
+	local world, a, b, c = threeMembers()
+	local cb = world:Login(b.guid)
+	local ca = world:Login(a.guid)
+	world:Run(60)
+	ca:OpenTradeSkill(TAILORING)
+	world:Run(60)
+	cb.ns.Reagents.ForRecipe(3914)
+	world:Run(10)
+	local fact = cb.env.GuildTradebookDB.recipeFacts[3914]
+	eq(fact.reagents[1][2], 2, "B got the reagents from Anna")
+	-- The server changes the recipe; Anna's client sees it, the stored data not.
+	world.reagentQty = 3
+	eq(ca.ns.Reagents.ForRecipe(3914)[1][2], 3, "Anna reads her client once per session")
+	eq(cb.ns.Reagents.ForRecipe(3914)[1][2], 2, "B keeps the fresh remote copy")
+	world:Run(70)
+	eq(cb.ns.Reagents.ForRecipe(3914)[1][2], 2, "not asked again yet")
+	world:Run(10)
+	eq(fact.reagents[1][2], 2)
+	-- Hours later.
+	fact.at = fact.at - cb.ns.Reagents.REFRESH - 1
+	eq(cb.ns.Reagents.ForRecipe(3914)[1][2], 2, "the old copy shows meanwhile")
+	world:Run(10)
+	eq(cb.env.GuildTradebookDB.recipeFacts[3914].reagents[1][2], 3, "refreshed from Anna")
+
+	-- A refresh asks a crafter only: with Anna offline, Cleo (who has the
+	-- reagents too, but only from others) is not asked.
+	world:Login(c.guid)
+	world:Run(120)
+	world:Logout(a.guid)
+	world:Run(10)
+	truthy(cb.ns.Protocol.Candidates()[1], "someone to ask is online")
+	fact = cb.env.GuildTradebookDB.recipeFacts[3914]
+	fact.at = fact.at - cb.ns.Reagents.REFRESH - 1
+	world:ResetCounters()
+	cb.ns.Reagents.ForRecipe(3914)
+	world:Run(70)
+	eq(world.byType.Q, nil, "no fact request without a crafter")
+end)
+
 local function bigGuild(n, seed)
 	math.randomseed(seed)
 	local world = H.NewWorld()
