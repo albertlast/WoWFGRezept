@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.24.0 (2026-12-15)
 
 - Fix: material costs counted the price of a whole stack for a single item when a vendor sells it only in stacks of 5. This affected all vials (a Crystal Vial counts 5 silver now, not 25), Mild Spices, Holiday Spices, Refreshing Spring Water, Ice Cold Milk and Melon Juice.
 
