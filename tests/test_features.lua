@@ -150,6 +150,15 @@ test("prices: full vendor price, then Auctionator's vendor and auction prices, e
 	eq(calls[1], "Guild Tradebook", "Auctionator wants a caller name")
 end)
 
+test("prices: vendor goods sold in stacks of 5 count per item", function()
+	-- Crystal Vial: 25s buys five.
+	for id, stack in pairs({ [3371] = 20, [3372] = 200, [8925] = 2500, [18256] = 30000,
+		[159] = 25, [1179] = 125, [1205] = 500, [2678] = 10, [17194] = 10 }) do
+		eq((ns.Prices.Unit(id)), stack / 5, "item " .. id)
+	end
+	eq((ns.Prices.Unit(2692)), 40, "Hot Spices are sold one at a time")
+end)
+
 test("prices: auction house search terms leave out vendor goods, optional and unnamed reagents", function()
 	local rows = {
 		{ itemID = 2589, need = 6, have = 2 }, -- short by 4

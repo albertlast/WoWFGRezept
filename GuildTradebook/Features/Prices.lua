@@ -23,8 +23,11 @@ ns.Prices = Prices
 
 Prices.CALLER = "Guild Tradebook" -- Auctionator names the caller in its errors
 
--- Full vendor price in copper per item of reagents vendors sell. Source:
--- Wowhead Classic item data ("buyprice", sold by a vendor), 2026-11-16.
+-- Full vendor price in copper per item of reagents vendors sell. Goods sold
+-- only in stacks of 5 are written as stack price / 5. Source: BuyPrice and
+-- VendorStackCount of the Forever client's ItemSparse (wago.tools, build
+-- 1.60.1.70790), 2026-12-15; 2665 is not in there, its price is from Wowhead
+-- Classic.
 Prices.VENDOR = {
 	-- thread
 	[2320] = 10, [2321] = 100, [4291] = 500, [8343] = 2000, [14341] = 5000,
@@ -36,11 +39,11 @@ Prices.VENDOR = {
 	[4399] = 200, [4400] = 2000, [4470] = 38, [4471] = 135, [6217] = 124,
 	[10647] = 2000, [10648] = 500, [11291] = 4500,
 	-- vials and poison reagents
-	[3371] = 20, [3372] = 200, [8925] = 2500, [18256] = 30000,
+	[3371] = 20 / 5, [3372] = 200 / 5, [8925] = 2500 / 5, [18256] = 30000 / 5,
 	[2928] = 20, [2930] = 50, [5173] = 100, [8923] = 200, [8924] = 100, [5140] = 25,
 	-- cooking
-	[159] = 25, [1179] = 125, [1205] = 500, [2596] = 120, [2665] = 20, [2678] = 10,
-	[2692] = 40, [3713] = 160, [17194] = 10, [17196] = 50,
+	[159] = 25 / 5, [1179] = 125 / 5, [1205] = 500 / 5, [2596] = 120, [2665] = 20,
+	[2678] = 10 / 5, [2692] = 40, [3713] = 160, [17194] = 10 / 5, [17196] = 50,
 	-- fishing
 	[6530] = 100, [6529] = 50, [6532] = 250,
 }
