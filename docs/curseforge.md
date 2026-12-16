@@ -87,18 +87,22 @@ Source code and issues: https://github.com/albertlast/WoWFGRezept
 Questions or bugs? Use the comments, the GitHub issues or message the author.
 ```
 
-## File upload (0.24.0)
+## File upload (0.25.0)
 
-Done by the release workflow (tag `v0.24.0`); for a manual upload:
+Done by the release workflow (tag `v0.25.0`); for a manual upload:
 
-- File: `dist/GuildTradebook-0.24.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
+- File: `dist/GuildTradebook-0.25.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
 - Release type: Release
-- Display name: `0.24.0`
+- Display name: `0.25.0`
 - Game version: World of Warcraft: Forever; the TOC says `## Interface: 16001`
 
 ### Changelog (Markdown)
 
 ```markdown
+## 0.25.0
+
+- Members tab: the search also finds the zone an online member is in, in all three views. The tooltip in the Professions and Cooldowns views shows the zone too.
+
 ## 0.24.0
 
 - Fix: material costs counted vials and other vendor goods sold only in stacks of 5 five times too high. A Crystal Vial now counts 5 silver, not 25.
@@ -271,6 +275,10 @@ Fragen oder Fehler? Schreib einen Kommentar, ein GitHub-Issue oder melde dich be
 ### Changelog (Markdown)
 
 ```markdown
+## 0.25.0
+
+- Reiter Mitglieder: Die Suche findet auch die Zone, in der ein Mitglied gerade online ist, in allen drei Ansichten. Der Tooltip in den Ansichten Berufe und Abklingzeiten zeigt die Zone jetzt auch.
+
 ## 0.24.0
 
 - Fix: Phiolen und andere Händlerware, die es nur im 5er-Stapel gibt, zählten in den Materialkosten fünfmal zu viel. Eine Kristallphiole zählt jetzt 5 Silber statt 25.

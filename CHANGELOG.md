@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.25.0 (2026-12-16)
 
 - Members tab: the search also finds the zone an online member is in, in all three views. In the Professions and Cooldowns views the tooltip of a member now shows the zone too. Umlauts and accents match in either case ("östliche" finds "Östliche Pestländer").
 
