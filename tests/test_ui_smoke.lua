@@ -686,6 +686,24 @@ test("tabs, rows and tooltip run against real pool data", function()
 	rows = MV.Rows("cooldowns", false, {}, "bert")
 	eq(kinds(rows), "group,entry,group,entry", "Bert's cooldowns, opened")
 	eq(rows[2].guid, b.guid)
+	-- The zone of an online member, in every view; umlauts in either case.
+	annaMember.zone = "Östliche Pestländer"
+	truthy(annaMember.online and annaMember.rosterOnline, "Anna is online")
+	for _, text in ipairs({ "pestl", "östliche", "ÖSTLICHE PESTLÄNDER" }) do
+		rows = MV.Rows("players", false, {}, text)
+		eq(#rows, 1, "players view: " .. text)
+		eq(rows[1].guid, a.guid, text)
+	end
+	rows = MV.Rows("professions", false, {}, "pestl")
+	eq(kinds(rows), "group,entry", "shown open")
+	eq(rows[2].guid, a.guid)
+	rows = MV.Rows("cooldowns", false, {}, "pestl")
+	eq(kinds(rows), "group,entry")
+	eq(rows[2].guid, a.guid)
+	annaMember.online = false
+	eq(MV.Rows("players", false, {}, "pestl")[1].kind, "info", "the zone of an offline member is not known")
+	annaMember.online = true
+	annaMember.zone = "Durotar"
 	local membersBox = cb.env.searchBoxes[2]
 	membersBox:SetText("bert")
 	membersBox.onTextChanged(membersBox)

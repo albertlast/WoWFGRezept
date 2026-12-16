@@ -13,7 +13,8 @@ been read yet; a click opens its window, which reads it. The game allows that
 only from the click itself (no timer, no event).
 "Only reachable now" hides characters nobody can ask right now (offline,
 and not online on another character), in every view. The search box
-(not remembered) matches character names and profession names:
+(not remembered) matches character names, profession names and the zone a
+member is in (online only):
   players      keeps a person when one of their characters matches
   groups       a matching group label (profession, cooldown recipe) keeps
                the whole group; otherwise only the matching characters,
@@ -55,13 +56,22 @@ local function isMember(guid)
 	return Roster.IsMember(guid)
 end
 
+-- Lower case including the accented Latin letters, which string.lower leaves
+-- alone: in UTF-8 their capitals are \195\128 to \195\158 (\151 is the
+-- multiplication sign), the small ones 32 higher ("Ödland", "Östliche ...").
+local function lower(text)
+	return (text:lower():gsub("\195([\128-\150\152-\158])", function(c)
+		return "\195" .. string.char(c:byte() + 32)
+	end))
+end
+
 -- Search text, trimmed and lower case ("" = no search).
 local function needleOf(text)
-	return text and text:lower():gsub("^%s+", ""):gsub("%s+$", "") or ""
+	return text and lower(text):gsub("^%s+", ""):gsub("%s+$", "") or ""
 end
 
 local function matches(text, needle)
-	return needle == "" or (text ~= nil and text:lower():find(needle, 1, true) ~= nil)
+	return needle == "" or (text ~= nil and lower(text):find(needle, 1, true) ~= nil)
 end
 
 --[[
@@ -297,7 +307,8 @@ local function playerRows(gd, reachableOnly, needle)
 		-- The whole person stays when one of their characters matches.
 		local hit = {}
 		for _, row in ipairs(rows) do
-			if matches(row.name, needle) or matches(row.searchText, needle) then
+			if matches(row.name, needle) or matches(row.searchText, needle)
+				or matches(Roster.ZoneOf(row.guid), needle) then
 				hit[row.player or row.guid] = true
 			end
 		end
@@ -330,7 +341,11 @@ local function flatten(groups, open, needle)
 		if needle ~= "" and not matches(g.header.label, needle) and not matches(g.header.searchText, needle) then
 			entries = {}
 			for _, e in ipairs(g.entries) do
-				if matches(e.name, needle) or (e.spec and matches(e.spec, needle)) then entries[#entries + 1] = e end
+				-- The zone of the character, or of the same person's online one.
+				if matches(e.name, needle) or matches(e.spec, needle)
+					or matches(Roster.ZoneOf(e.via and e.via.guid or e.guid), needle) then
+					entries[#entries + 1] = e
+				end
 			end
 			forced = true
 		end
@@ -523,7 +538,7 @@ Rows for one view: { kind = "member" | "group" | "entry" | "info" | "scan", ... 
           skillLine (professions) or recipeID (cooldowns); a cooldown shared by
           several recipes has recipes and skillLine instead of recipeID
   scan:   skillLine, text
-text: optional search (character or profession name).
+text: optional search (character name, profession name or zone).
 Second value: the stats line (guild totals, not filtered).
 ]]
 function MembersView.Rows(view, reachableOnly, open, text)
@@ -735,6 +750,10 @@ local function build(content)
 				for _, line in ipairs(data.details or {}) do
 					GameTooltip:AddLine(line, 1, 1, 1)
 				end
+			elseif data.kind == "entry" then
+				-- The groups have no zone column, but the search finds zones.
+				local zone = W.CrafterZone(data)
+				if zone then GameTooltip:AddLine(zone, 1, 1, 1) end
 			end
 			if data.linked then
 				GameTooltip:AddLine(L.LINKED_LICENSE, 0.4, 0.8, 1)
