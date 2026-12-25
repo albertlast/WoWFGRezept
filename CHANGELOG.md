@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.26.0 (2026-12-25)
 
 - Fix: whoever logged out or reloaded within about the first 100 seconds after installing the addon could stay without shared recipes, even in later sessions, until something changed (a level, a new recipe). The next login publishes them now. After a deleted settings folder the same gap could wipe the character's recipes from the guild's data.
 - Fix: a player outside the guild could pose as a member with a crafted addon whisper, so that whispers and reagent mails for that member were addressed to them. A whisper from a name the guild roster does not know no longer counts as a message from a member.

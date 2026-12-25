@@ -87,18 +87,26 @@ Source code and issues: https://github.com/albertlast/WoWFGRezept
 Questions or bugs? Use the comments, the GitHub issues or message the author.
 ```
 
-## File upload (0.25.0)
+## File upload (0.26.0)
 
-Done by the release workflow (tag `v0.25.0`); for a manual upload:
+Done by the release workflow (tag `v0.26.0`); for a manual upload:
 
-- File: `dist/GuildTradebook-0.25.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
+- File: `dist/GuildTradebook-0.26.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
 - Release type: Release
-- Display name: `0.25.0`
+- Display name: `0.26.0`
 - Game version: World of Warcraft: Forever; the TOC says `## Interface: 16001`
 
 ### Changelog (Markdown)
 
 ```markdown
+## 0.26.0
+
+- Fix: whoever logged out or reloaded within about 100 seconds after installing the addon could stay without shared recipes. The next login publishes them now.
+- Fix: a player outside the guild could pose as a member with a crafted addon whisper. Everyone should update for this.
+- Fix: the wishlist notice also comes when a guild member who is already online learns a wished recipe.
+- Upgrades tab: two-handed weapons are compared with your main hand and off hand together, and one-handed weapons are offered for the off hand if you can dual wield.
+- Fix: the recipe search, "Unknown in guild" and `!craft` find umlauts and accents in either case; long `!craft` answers are not cut inside a letter.
+
 ## 0.25.0
 
 - Members tab: the search also finds the zone an online member is in, in all three views. The tooltip in the Professions and Cooldowns views shows the zone too.
@@ -275,6 +283,14 @@ Fragen oder Fehler? Schreib einen Kommentar, ein GitHub-Issue oder melde dich be
 ### Changelog (Markdown)
 
 ```markdown
+## 0.26.0
+
+- Fix: Wer sich innerhalb von etwa 100 Sekunden nach der Installation ausgeloggt oder neu geladen hat, konnte ohne geteilte Rezepte bleiben. Der nächste Login teilt sie jetzt.
+- Fix: Ein Spieler außerhalb der Gilde konnte sich mit einer präparierten Addon-Nachricht als Mitglied ausgeben. Deshalb sollten alle aktualisieren.
+- Fix: Der Wunschlisten-Hinweis kommt auch, wenn ein Gildenmitglied, das schon online ist, ein gewünschtes Rezept lernt.
+- Reiter Verbesserungen: Zweihandwaffen werden mit Haupt- und Nebenhand zusammen verglichen, und Einhandwaffen werden auch für die Nebenhand angeboten, wenn du zwei Waffen tragen kannst.
+- Fix: Die Rezeptsuche, „In der Gilde unbekannt“ und `!craft` unterscheiden bei Umlauten nicht mehr zwischen Groß- und Kleinschreibung; lange `!craft`-Antworten werden nicht mehr mitten im Buchstaben abgeschnitten.
+
 ## 0.25.0
 
 - Reiter Mitglieder: Die Suche findet auch die Zone, in der ein Mitglied gerade online ist, in allen drei Ansichten. Der Tooltip in den Ansichten Berufe und Abklingzeiten zeigt die Zone jetzt auch.
