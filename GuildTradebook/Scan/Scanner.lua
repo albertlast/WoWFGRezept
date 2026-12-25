@@ -61,7 +61,10 @@ function Scanner.GetOwn()
 	if not gd or not guid then return nil end
 	local fresh = gd.chars[guid] == nil
 	local own = Store.EnsureOwn(gd, guid)
-	if fresh then
+	if own.ver == 0 and not Scanner.adopting and not Scanner.adoptionDone then
+		-- Not fresh: the last session ended (logout, /reload) inside its
+		-- window. What it read is saved but was never published.
+		if not fresh and next(own.profs) then Scanner.pendingKind = "major" end
 		Scanner.BeginAdoption()
 	end
 	-- Account bookkeeping: the account's characters share one player ID
@@ -80,10 +83,12 @@ was deleted) must not be published right away. Its fresh version would beat
 the pool's copy and wipe the recipes we could adopt from it. While the window
 is open, version 0 loses every comparison, so peers push their copy to us
 (Protocol -> OnSelfCopy -> MergeIncomingSelf). Pending changes are committed
-when a copy arrives or the window ends.
+when a copy arrives or the window ends. A session that ends before that leaves
+version 0 in the SavedVariables: the next one opens the window again (GetOwn).
 ]]
 Scanner.ADOPT_WINDOW = 90
 Scanner.adopting = false
+Scanner.adoptionDone = false -- the window of this guild and session has ended
 
 function Scanner.BeginAdoption()
 	Scanner.adopting = true
@@ -100,7 +105,7 @@ end
 function Scanner.FinishAdoption()
 	ns.Cancel("adopt")
 	if not Scanner.adopting then return end
-	Scanner.adopting = false
+	Scanner.adopting, Scanner.adoptionDone = false, true
 	local kind = Scanner.pendingKind
 	Scanner.pendingKind = nil
 	local own = Scanner.GetOwn()
@@ -381,7 +386,7 @@ function Scanner.ResolveCategories(ids)
 			if not info then break end
 			local parent = Util.IsInt(info.parentCategoryID, 1, 2 ^ 31) and info.parentCategoryID or nil
 			local order = Util.IsInt(info.uiOrder, -2 ^ 31, 2 ^ 31) and info.uiOrder ~= 0 and info.uiOrder or nil
-			if Store.SetCategory(ns.db, id, { parent = parent, order = order, names = { [GetLocale()] = info.name:sub(1, 80) } }, true) then
+			if Store.SetCategory(ns.db, id, { parent = parent, order = order, names = { [GetLocale()] = Util.Truncate(info.name, 80) } }, true) then
 				changed = true
 			end
 			id, depth = parent, depth + 1
@@ -728,7 +733,7 @@ function Scanner.Start()
 	ns.On("PlayerNameLearned", reconcileSoon)
 	ns.On("GuildChanged", function()
 		Scanner.reminded = nil
-		Scanner.adopting = false
+		Scanner.adopting, Scanner.adoptionDone = false, false
 		Scanner.pendingKind = nil
 		reconcileSoon()
 	end)

@@ -268,4 +268,10 @@ test("!craft answer: none, too many, long lists", function()
 	eq(Chat.BuildAnswer("bag 1", { many[1] }, crafters({ [1] = list })), "[Guild Tradebook] Bag 1: M1, M2, M3, +3")
 	local long = { { recipeID = 1, name = string.rep("x", 300) } }
 	eq(#Chat.BuildAnswer(long[1].name, long, crafters({})), Chat.MAX_LENGTH)
+	-- Never cut inside a character, whatever stands before it.
+	for pad = 0, 1 do
+		local text = Chat.BuildAnswer("x", { { recipeID = 1, name = ("a"):rep(pad) .. ("ü"):rep(200) } }, crafters({}))
+		truthy(#text <= Chat.MAX_LENGTH and #text >= Chat.MAX_LENGTH - 1, "length " .. #text)
+		truthy(text:find("ü...", 1, true), "ends with a whole character: " .. text:sub(-6))
+	end
 end)

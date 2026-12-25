@@ -262,7 +262,7 @@ Free-text search over recipe and item names.
 function Index.Search(text, skillLine, crafterGUID, hideForeignBoP)
 	Index.Ensure()
 	local selfGUID = UnitGUID("player")
-	local needle = text and text:lower():gsub("^%s+", ""):gsub("%s+$", "") or ""
+	local needle = text and Util.Lower(text):gsub("^%s+", ""):gsub("%s+$", "") or ""
 	local results = {}
 	for rid, guids in pairs(Index.byRecipe) do
 		if (skillLine == 0 or Index.recipeSkill[rid] == skillLine)
@@ -271,7 +271,7 @@ function Index.Search(text, skillLine, crafterGUID, hideForeignBoP)
 			local itemID = Index.OutputItem(rid)
 			local hidden = hideForeignBoP and itemID > 0 and not Util.Contains(guids, selfGUID)
 				and Index.IsBindOnPickup(itemID)
-			if not hidden and (needle == "" or name:lower():find(needle, 1, true)) then
+			if not hidden and (needle == "" or Util.Lower(name):find(needle, 1, true)) then
 				results[#results + 1] = {
 					recipeID = rid,
 					itemID = itemID,

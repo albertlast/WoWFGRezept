@@ -516,7 +516,7 @@ function H.NewWorld(opts)
 				if c.v010 then copy.o = nil end
 				self.recvBytes[guid] = (self.recvBytes[guid] or 0) + wire
 				self.clock:Add(self.latency, function()
-					client.ns.Protocol.Handle(copy, addressee and "WHISPER" or channel, from.char.name)
+					client.ns.Protocol.Handle(copy, addressee and "WHISPER" or channel, from.char.name, addressee ~= nil)
 				end, client.env)
 			end
 		end

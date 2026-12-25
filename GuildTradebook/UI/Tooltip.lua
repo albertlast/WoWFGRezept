@@ -11,7 +11,7 @@ Tooltip lines:
 ]]
 local _, ns = ...
 
-local L, Index, W, Store, Roster = ns.L, ns.Index, ns.Widgets, ns.Store, ns.Roster
+local L, Index, W, Store, Roster, Util = ns.L, ns.Index, ns.Widgets, ns.Store, ns.Roster, ns.Util
 local Tooltip = {}
 ns.Tooltip = Tooltip
 
@@ -103,13 +103,13 @@ local function recipesByName(name)
 			local item = Index.OutputItem(rid)
 			if item > 0 then names[#names + 1] = C_Item.GetItemNameByID(item) end
 			for _, n in pairs(names) do
-				n = n:lower()
+				n = Util.Lower(n)
 				nameMap[n] = nameMap[n] or {}
 				table.insert(nameMap[n], rid)
 			end
 		end
 	end
-	return nameMap[name:lower()]
+	return nameMap[Util.Lower(name)]
 end
 
 -- The recipes a recipe item teaches, or nil if that can not be told. An item

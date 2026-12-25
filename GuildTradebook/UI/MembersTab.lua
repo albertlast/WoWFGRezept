@@ -56,22 +56,13 @@ local function isMember(guid)
 	return Roster.IsMember(guid)
 end
 
--- Lower case including the accented Latin letters, which string.lower leaves
--- alone: in UTF-8 their capitals are \195\128 to \195\158 (\151 is the
--- multiplication sign), the small ones 32 higher ("Ödland", "Östliche ...").
-local function lower(text)
-	return (text:lower():gsub("\195([\128-\150\152-\158])", function(c)
-		return "\195" .. string.char(c:byte() + 32)
-	end))
-end
-
 -- Search text, trimmed and lower case ("" = no search).
 local function needleOf(text)
-	return text and lower(text):gsub("^%s+", ""):gsub("%s+$", "") or ""
+	return text and Util.Lower(text):gsub("^%s+", ""):gsub("%s+$", "") or ""
 end
 
 local function matches(text, needle)
-	return needle == "" or (text ~= nil and lower(text):find(needle, 1, true) ~= nil)
+	return needle == "" or (text ~= nil and Util.Lower(text):find(needle, 1, true) ~= nil)
 end
 
 --[[

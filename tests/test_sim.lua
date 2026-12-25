@@ -669,6 +669,80 @@ test("lost SavedVariables: owner adopts pool data, then verifies by scanning", f
 	assertConverged(world, a.guid, "after verification")
 end)
 
+test("first session ends inside the adoption window: the next one publishes", function()
+	local world, a, b = threeMembers()
+	world:Login(b.guid)
+	world:Run(200)
+	local ca = world:Login(a.guid)
+	world:Run(20)
+	ca:OpenTradeSkill(TAILORING)
+	world:Run(10)
+	eq(ca:Record(a.guid).ver, 0, "still in the window")
+	world:Logout(a.guid)
+	world:Run(30)
+	world:Login(a.guid)
+	world:Run(300)
+	local rb = world.online[b.guid]:Record(a.guid)
+	truthy(rb and rb.profs[TAILORING].recipes[3914], "the guild has the recipes")
+	assertConverged(world, a.guid, "after the second login")
+end)
+
+test("lost SavedVariables, a short session, then a level up: the pool keeps the recipes", function()
+	local world, a, b = threeMembers()
+	a.level = 50
+	world:Login(b.guid)
+	local ca = world:Login(a.guid)
+	world:Run(60)
+	ca:OpenTradeSkill(TAILORING)
+	world:Run(200)
+	world:Logout(a.guid)
+	world.accounts[a.account] = nil
+	ca = world:Login(a.guid)
+	world:Run(4)
+	eq(ca:Record(a.guid).ver, 0, "short session: nothing published")
+	world:Logout(a.guid)
+	a.level = 51
+	world:Run(5)
+	ca = world:Login(a.guid)
+	world:Run(300)
+	truthy(ca:Record(a.guid).profs[TAILORING].recipes, "adopted from the pool")
+	truthy(world.online[b.guid]:Record(a.guid).profs[TAILORING].recipes, "the pool still has them")
+	assertConverged(world, a.guid, "after adoption")
+end)
+
+test("a whisper from outside the guild can not pose as a member", function()
+	local world, a, b = threeMembers()
+	world:Login(a.guid)
+	local ns = world:Login(b.guid).ns
+	world:Run(60)
+	local P, R = ns.Protocol, ns.Roster
+	local function claim() return { t = "N", p = ns.PROTO, g = R.guildKey, u = a.guid, av = "9.9.9" } end
+	local before = R.NameOf(a.guid)
+	P.Handle(claim(), "WHISPER", "Mal Lory")
+	eq(R.NameOf(a.guid), before, "the name stays")
+	falsy(R.GuidByName("Mal Lory"), "the stranger is not learned")
+	-- The guild channel's address form does not work by whisper either.
+	local decode = ns.Codec.Decode
+	ns.Codec.Decode = claim
+	P.OnComm(ns.PREFIX, "@" .. b.guid .. "@x", "WHISPER", "Mal Lory")
+	eq(R.NameOf(a.guid), before, "not with an address")
+	-- Nor can it rename ourselves, with our own GUID.
+	local own = ns.Util.PlayerName()
+	local mine = claim()
+	mine.u = b.guid
+	P.Handle(mine, "WHISPER", "Mal Lory")
+	P.OnComm(ns.PREFIX, P.DIAG .. ":" .. b.guid, "WHISPER", "Mal Lory")
+	eq(ns.Util.PlayerName(), own, "our own name stays")
+	-- The guild channel only carries members: their name there is the real one.
+	P.OnComm(ns.PREFIX, "@" .. b.guid .. "@x", "GUILD", "Anna Other")
+	ns.Codec.Decode = decode
+	eq(R.NameOf(a.guid), R.realNames[a.guid])
+	truthy(R.NameOf(a.guid):find("Anna Other", 1, true), "learned from the guild channel")
+	P.peers[a.guid] = nil
+	P.Handle(claim(), "WHISPER", "Anna Other")
+	truthy(P.peers[a.guid], "and known by whisper from then on")
+end)
+
 test("forged newer copy of a member is overridden when the owner is online", function()
 	local world, a, b, c = threeMembers()
 	world:Login(b.guid)

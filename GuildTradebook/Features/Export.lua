@@ -146,7 +146,7 @@ local function professionsOf(rec, recipes)
 end
 
 local function matches(name, filter)
-	return not filter or (name and name:lower():find(filter, 1, true) ~= nil)
+	return not filter or (name and Util.Lower(name):find(filter, 1, true) ~= nil)
 end
 
 --[[
@@ -229,7 +229,7 @@ end
 -- "/gtb export [zip] [name]". Returns the JSON and the text shown (the
 -- compressed form with "zip"), or nil when no character matches.
 function Export.Command(rest)
-	local text = (rest or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+	local text = Util.Lower(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
 	local zip = text == "zip" or text:sub(1, 4) == "zip "
 	if zip then text = text:sub(5):gsub("^%s+", "") end
 	local filter = text ~= "" and text or nil

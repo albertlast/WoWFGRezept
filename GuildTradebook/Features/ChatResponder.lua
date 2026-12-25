@@ -120,10 +120,10 @@ Pure core: builds the chat answer.
   noneSuffix     = optional text after a "nobody" answer
 ]]
 function ChatResponder.BuildAnswer(query, results, craftersOf, noneSuffix)
-	local q = query:lower()
+	local q = Util.Lower(query)
 	local picks = {}
 	for _, r in ipairs(results) do
-		if r.name:lower() == q then picks[#picks + 1] = r end
+		if Util.Lower(r.name) == q then picks[#picks + 1] = r end
 	end
 	if #picks == 0 then picks = results end
 
@@ -147,7 +147,7 @@ function ChatResponder.BuildAnswer(query, results, craftersOf, noneSuffix)
 		end
 	end
 	if #text > ChatResponder.MAX_LENGTH then
-		text = text:sub(1, ChatResponder.MAX_LENGTH - 3) .. "..."
+		text = Util.Truncate(text, ChatResponder.MAX_LENGTH - 3) .. "..."
 	end
 	return text
 end
@@ -222,7 +222,7 @@ function ChatResponder.SharesLinkLanguage(links)
 		else
 			own = Index.RecipeName(link.id)
 		end
-		if own and own:lower() == link.name:lower() then
+		if own and Util.Lower(own) == Util.Lower(link.name) then
 			return true
 		end
 	end
@@ -265,7 +265,8 @@ end
 
 -- The key names one question on every client: the query and the asker's
 -- GUID (12th event value). Not the name: clients see it in different forms
--- (with or without realm), and the "answered" signal (X) must match.
+-- (with or without realm), and the "answered" signal (X) must match. Plain
+-- lower, not Util.Lower: older versions must compute the same key.
 function ChatResponder.QueryKey(query, askerGUID, playerName)
 	return Util.Hash(query:lower() .. "|" .. (askerGUID or Util.NormalizeName(playerName) or ""))
 end

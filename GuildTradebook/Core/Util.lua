@@ -58,6 +58,29 @@ function Util.IsString(v, maxLen)
 	return type(v) == "string" and #v <= maxLen
 end
 
+local function lowerAccented(c)
+	return "\195" .. string.char(c:byte() + 32)
+end
+
+-- Lower case including the accented Latin letters, which string.lower leaves
+-- alone: in UTF-8 their capitals are \195\128 to \195\158 (\151 is the
+-- multiplication sign), the small ones 32 higher ("Öl", "Östliche ...").
+function Util.Lower(text)
+	return (text:lower():gsub("\195([\128-\150\152-\158])", lowerAccented))
+end
+
+-- At most maxBytes of a UTF-8 text, never cut inside a character.
+function Util.Truncate(text, maxBytes)
+	if #text <= maxBytes then return text end
+	local cut = maxBytes
+	while cut > 0 do
+		local following = text:byte(cut + 1)
+		if following < 128 or following >= 192 then break end
+		cut = cut - 1
+	end
+	return text:sub(1, cut)
+end
+
 -- Character names are always stored as "Name-Realm".
 function Util.NormalizeName(name, realm)
 	if type(name) ~= "string" or name == "" then return nil end

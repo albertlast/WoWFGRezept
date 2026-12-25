@@ -1088,11 +1088,15 @@ end
 Senders are identified by the GUID in the message (u), not by name: name
 formats differ between the roster, the chat events and our own UnitName
 (Forever surnames). A sender may not claim a GUID while using a name that
-belongs to another member.
+belongs to another member. The server delivers guild messages only from
+members, but anyone can whisper: a whisper counts only from a name the roster
+knows (or that a guild message showed). Else a stranger could pose as a
+member, and whispers and reagent mails for that member would go to them.
 ]]
-local function senderMismatch(guid, sender)
+local function senderMismatch(guid, sender, whispered)
 	local named = Roster.byName[sender]
-	return named ~= nil and named ~= guid
+	if named == nil then return whispered and Roster.ready end
+	return named ~= guid
 end
 
 -- "/gtb versions" from someone: answer by whisper (Versions). The answer (N)
@@ -1105,13 +1109,15 @@ end
 
 handlers.N = function() end
 
-function P.Handle(msg, channel, sender)
+-- viaGuild: a "WHISPER" that came over the guild channel, addressed to us.
+function P.Handle(msg, channel, sender, viaGuild)
 	sender = Util.NormalizeName(sender)
 	if not sender or type(msg) ~= "table" then return end
 	if msg.u ~= nil and msg.u == UnitGUID("player") then
 		-- Our own guild message, echoed by the server: its sender name is
-		-- exactly how everyone else sees us.
-		if Util.LearnPlayerName(sender) then
+		-- exactly how everyone else sees us. Not from a whisper: that is
+		-- someone else with our GUID.
+		if channel == "GUILD" and Util.LearnPlayerName(sender) then
 			ns.Debug("own name:", sender)
 			ns.Emit("PlayerNameLearned", sender)
 		end
@@ -1130,7 +1136,7 @@ function P.Handle(msg, channel, sender)
 		return
 	end
 	if guid == UnitGUID("player") then return end
-	if Roster.IsMember(guid) == false or senderMismatch(guid, sender) then
+	if Roster.IsMember(guid) == false or senderMismatch(guid, sender, channel == "WHISPER" and not viaGuild) then
 		ns.Debug("ignored message from", sender)
 		return
 	end
@@ -1157,14 +1163,14 @@ function P.OnComm(prefix, text, channel, sender)
 	-- decodes it, as if it were a whisper.
 	local addressee = type(text) == "string" and text:match(ADDRESS_PATTERN)
 	if addressee then
-		if addressee ~= UnitGUID("player") then return end
+		if channel ~= "GUILD" or addressee ~= UnitGUID("player") then return end
 		text = text:sub(#addressee + 3)
 		channel = "WHISPER"
 	end
 	local msg = ns.Codec.Decode(text)
 	if msg then
 		ns.Debug("recv", tostring(msg.t), "from", tostring(sender), channel)
-		P.Handle(msg, channel, sender)
+		P.Handle(msg, channel, sender, addressee ~= nil)
 	else
 		ns.Debug("undecodable message from", tostring(sender), "via", tostring(channel), "-", #(text or ""), "bytes")
 	end
@@ -1227,7 +1233,7 @@ function P.OnDiag(text, channel, sender)
 	local name = Util.NormalizeName(sender)
 	if not guid or not name then return end
 	if guid == UnitGUID("player") then
-		if Util.LearnPlayerName(name) then
+		if channel == "GUILD" and Util.LearnPlayerName(name) then
 			ns.Emit("PlayerNameLearned", name)
 		end
 		if P.diagSentAt and channel == "GUILD" then

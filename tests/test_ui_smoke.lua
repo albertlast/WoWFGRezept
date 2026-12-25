@@ -704,6 +704,15 @@ test("tabs, rows and tooltip run against real pool data", function()
 	eq(MV.Rows("players", false, {}, "pestl")[1].kind, "info", "the zone of an offline member is not known")
 	annaMember.online = true
 	annaMember.zone = "Durotar"
+	-- The recipe search ignores the case of umlauts too.
+	local recipeName = cb.ns.Index.RecipeName
+	cb.ns.Index.RecipeName = function(rid) return rid == 3914 and "Öl der Übung" or recipeName(rid) end
+	for _, text in ipairs({ "öl", "ÖL DER üBUNG" }) do
+		local found = cb.ns.Index.Search(text, 0)
+		eq(#found, 1, text)
+		eq(found[1].recipeID, 3914)
+	end
+	cb.ns.Index.RecipeName = recipeName
 	local membersBox = cb.env.searchBoxes[2]
 	membersBox:SetText("bert")
 	membersBox.onTextChanged(membersBox)

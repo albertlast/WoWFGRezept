@@ -37,14 +37,14 @@ turns grey, when known. Missing lists are asked from the guild (Catalog).
 function Unknown.Search(text, skillLine)
 	Index.Ensure()
 	Catalog.Shown()
-	local needle = text and text:lower():gsub("^%s+", ""):gsub("%s+$", "") or ""
+	local needle = text and Util.Lower(text):gsub("^%s+", ""):gsub("%s+$", "") or ""
 	local results = {}
 	for _, sl in ipairs(Catalog.SkillLines()) do
 		if skillLine == 0 or sl == skillLine then
 			for _, rid in ipairs(Catalog.Recipes(sl)) do
 				if not Index.byRecipe[rid] then
 					local name = Index.RecipeName(rid) or ("#" .. rid)
-					if needle == "" or name:lower():find(needle, 1, true) then
+					if needle == "" or Util.Lower(name):find(needle, 1, true) then
 						local fact = ns.db.recipeFacts[rid]
 						results[#results + 1] = {
 							recipeID = rid,
