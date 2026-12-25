@@ -93,6 +93,58 @@ test("rings compare against the weaker equipped ring", function()
 	eq(results[1].delta, 2)
 end)
 
+-- Weapons: worn = { [slot] = { loc, strength } }; the guild crafts a
+-- two-hander (25), a one-hander (12) and a shield (10).
+local function weaponApi(worn, dual)
+	local crafted = { { "INVTYPE_2HWEAPON", 25, 2, 8 }, { "INVTYPE_WEAPON", 12, 2, 7 }, { "INVTYPE_SHIELD", 10, 4, 6 } }
+	return {
+		itemIDs = function() return { 1, 2, 3 } end,
+		info = function(id)
+			local c = crafted[id]
+			return { name = "W" .. id, link = c, itemLevel = 30, minLevel = 1, equipLoc = c[1], classID = c[3], subclassID = c[4], bindType = 2 }
+		end,
+		stats = function(link) return { ITEM_MOD_STRENGTH_SHORT = link[2] } end,
+		equipped = function(slot) return worn[slot] end,
+		equipLoc = function(link) return link[1] end,
+		canDualWield = function() return dual end,
+		itemLevel = function() return 20 end,
+	}
+end
+
+-- "id:delta@slot ..." of all results, by item ID.
+local function weapons(worn, dual, slot)
+	local results = U.Find(opts({ itemType = "WEAPON", slot = slot, showAll = true, favStats = { "ITEM_MOD_STRENGTH_SHORT" } }),
+		weaponApi(worn, dual))
+	table.sort(results, function(a, b) return a.itemID < b.itemID end)
+	local out = {}
+	for _, r in ipairs(results) do out[#out + 1] = ("%d:%.0f@%d"):format(r.itemID, r.delta, r.slot) end
+	return table.concat(out, " ")
+end
+
+test("a two-hander is compared with main hand and off hand together", function()
+	local one, shield, two = { "INVTYPE_WEAPON", 20 }, { "INVTYPE_SHIELD", 8 }, { "INVTYPE_2HWEAPON", 22 }
+	eq(weapons({ [16] = one, [17] = shield }, false), "1:-3@16 2:-8@16", "25 against 20 + 8")
+	eq(weapons({ [16] = one }, false), "1:5@16 2:-8@16", "off hand empty")
+	eq(weapons({ [16] = two }, false), "1:3@16 2:-10@16", "two-hander against two-hander")
+	eq(weapons({}, false), "1:25@16 2:12@16", "nothing worn")
+end)
+
+test("one-handed weapons go into the off hand with Dual Wield", function()
+	local main, off = { "INVTYPE_WEAPON", 20 }, { "INVTYPE_WEAPON", 8 }
+	local worn = { [16] = main, [17] = off }
+	eq(weapons(worn, true), "1:-3@16 2:4@17", "the weaker hand")
+	eq(weapons(worn, true, 17), "2:4@17", "off hand chosen")
+	eq(weapons(worn, true, 16), "1:-3@16 2:-8@16", "main hand chosen: only that one")
+	eq(weapons({ [16] = off, [17] = main }, true, 17), "2:-8@17", "off hand chosen, although the main hand is weaker")
+	eq(weapons(worn, false, 17), "", "no Dual Wield")
+	eq(weapons({ [16] = main }, true), "1:5@16 2:12@17", "empty off hand")
+	-- Not next to a two-hander, and a shield only when asked for.
+	eq(weapons({ [16] = { "INVTYPE_2HWEAPON", 22 } }, true, 17), "")
+	local shield = { [16] = main, [17] = { "INVTYPE_SHIELD", 8 } }
+	eq(weapons(shield, true), "1:-3@16 2:-8@16")
+	eq(weapons(shield, true, 17), "2:4@17")
+end)
+
 test("items still loading are counted, non-equipment ignored", function()
 	local results, pending = U.Find(opts({ itemType = "ANY" }), api({ [2] = true }))
 	eq(pending, 1)

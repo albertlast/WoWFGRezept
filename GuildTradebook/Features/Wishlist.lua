@@ -1,7 +1,7 @@
 --[[
 Wishlist: recipes this character wants crafted. When a guild member who can
-craft one of them comes online, you get a chat notice (once per member and
-recipe per session). Purely local: no network traffic.
+craft one of them comes online, or one who is online learns it, you get a
+chat notice (once per member and recipe per session). Purely local: no network traffic.
 
 ns.charDB.wishlist[recipeID] = time added (server time)
 ns.charDB.wishPaused[recipeID] = true: kept on the list, but no notice,
@@ -140,17 +140,22 @@ function Wishlist.MarkSeen()
 end
 
 --[[
-Pure core: which wished recipes became craftable because members came online.
+Pure core: which wished recipes became craftable because members came online
+or, already online, learned one (or their record arrived just now).
   before, now   = { [guid] = true } of reachable characters
   wished        = { [recipeID] = anything }
   craftersOf(recipeID) -> list of guids
-Returns { [guid] = { recipeID, ... } } for members online now but not before.
+  knew          = { [recipeID] = { [guid] = true } } crafters at the last look
+                  (optional). A recipe missing here was not wished then: its
+                  crafters online all along are no news.
+Returns { [guid] = { recipeID, ... } }.
 ]]
-function Wishlist.Matches(before, now, wished, craftersOf)
+function Wishlist.Matches(before, now, wished, craftersOf, knew)
 	local out = {}
 	for rid in pairs(wished) do
+		local had = knew and knew[rid]
 		for _, guid in ipairs(craftersOf(rid) or {}) do
-			if now[guid] and not before[guid] then
+			if now[guid] and (not before[guid] or (had and not had[guid])) then
 				out[guid] = out[guid] or {}
 				table.insert(out[guid], rid)
 			end
@@ -196,13 +201,20 @@ end
 
 function Wishlist.Check()
 	if not Roster.ready or not ns.charDB or not ns.db.options.wishAlerts then
-		Wishlist.onlineBefore = nil
+		Wishlist.onlineBefore, Wishlist.knewBefore = nil, nil
 		return
 	end
 	local now = reachableChars()
 	local before = Wishlist.onlineBefore
 	Wishlist.onlineBefore = now
 	local wished = active()
+	local knew = Wishlist.knewBefore
+	Wishlist.knewBefore = {}
+	for rid in pairs(wished) do
+		local set = {}
+		for _, guid in ipairs(craftersOf(rid) or {}) do set[guid] = true end
+		Wishlist.knewBefore[rid] = set
+	end
 	if not next(wished) then return end
 
 	if not before then
@@ -220,7 +232,7 @@ function Wishlist.Check()
 		return
 	end
 
-	local matches = Wishlist.Matches(before, now, wished, craftersOf)
+	local matches = Wishlist.Matches(before, now, wished, craftersOf, knew)
 	for guid, rids in pairs(matches) do
 		local names = {}
 		for _, rid in ipairs(rids) do
@@ -251,7 +263,9 @@ function Wishlist.Start()
 	-- Synced records can make a crafter reachable without a roster change:
 	-- their record arrives, or links them to a character that is online.
 	ns.On("RecordsChanged", checkSoon)
+	-- A new wish: remember who crafts it now, to notice who learns it later.
+	ns.On("WishlistChanged", checkSoon)
 	ns.On("GuildChanged", function()
-		Wishlist.onlineBefore = nil
+		Wishlist.onlineBefore, Wishlist.knewBefore = nil, nil
 	end)
 end

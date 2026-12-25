@@ -93,6 +93,26 @@ Upgrades.STATS = {
 	"RESISTANCE6_NAME",
 }
 
+local MAIN_HAND, OFF_HAND = 16, 17
+
+--[[
+Slots an item competes for, given what is worn. Only one-handed weapons
+depend on it: with Dual Wield they fit both hands and, like rings, replace
+the weaker one. Not the off hand while a two-hander is worn (it would have
+to go as well), and a shield or held item there is only compared when the
+player asks for the off hand. A chosen hand is compared alone.
+]]
+function Upgrades.SlotsFor(info, slot, api)
+	local slots = Upgrades.SLOTS_BY_EQUIPLOC[info.equipLoc or ""]
+	if info.equipLoc ~= "INVTYPE_WEAPON" or not (api.canDualWield and api.canDualWield()) then return slots end
+	local main, off = api.equipped(MAIN_HAND), api.equipped(OFF_HAND)
+	if main and api.equipLoc(main) == "INVTYPE_2HWEAPON" then return slots end
+	if slot == MAIN_HAND or slot == OFF_HAND then return { slot } end
+	local offLoc = off and api.equipLoc(off)
+	if off and offLoc ~= "INVTYPE_WEAPON" and offLoc ~= "INVTYPE_WEAPONOFFHAND" then return slots end
+	return { MAIN_HAND, OFF_HAND }
+end
+
 function Upgrades.MatchesType(info, itemType)
 	if itemType == "ANY" then
 		return info.classID == ITEM_CLASS_ARMOR or info.classID == ITEM_CLASS_WEAPON
@@ -141,7 +161,9 @@ opts = { itemType, slot (0 = all), favStats = {keys}, weights?, level, levelAhea
          showBoP, showAll }
 api  = { itemIDs() -> array, info(itemID) -> table | nil (still loading),
          stats(link) -> table, equipped(slot) -> link | nil,
-         itemLevel(link) -> number }
+         itemLevel(link) -> number,
+         canDualWield() -> bool, equipLoc(link) -> string (both optional together) }
+A two-handed weapon is compared with both hands together.
 Returns results (sorted best first), pendingCount.
 result = { itemID, info, slot, delta, ilvlDelta, equippedLink, bop,
            levelsToGo (0 = wearable now) }
@@ -168,7 +190,7 @@ function Upgrades.Find(opts, api)
 		if not info then
 			pending = pending + 1
 		else
-			local slots = Upgrades.SLOTS_BY_EQUIPLOC[info.equipLoc or ""]
+			local slots = Upgrades.SlotsFor(info, opts.slot, api)
 			local bop = info.bindType == BIND_ON_PICKUP
 			local ok = slots ~= nil
 				and Upgrades.MatchesType(info, opts.itemType)
@@ -184,6 +206,12 @@ function Upgrades.Find(opts, api)
 						target = eq
 						target.slot = slot
 					end
+				end
+				if info.equipLoc == "INVTYPE_2HWEAPON" then
+					-- It takes both hands: the off hand goes too.
+					local off = equippedFor(OFF_HAND)
+					target = { slot = MAIN_HAND, link = target.link or off.link, score = target.score + off.score,
+						ilvl = target.link and target.ilvl or off.ilvl }
 				end
 				local score = Upgrades.Score(api.stats(info.link), opts.favStats, opts.weights)
 				local delta = math.floor((score - target.score) * 10 + 0.5) / 10
@@ -235,6 +263,12 @@ function Upgrades.GameAPI()
 	end
 	function api.equipped(slot)
 		return GetInventoryItemLink("player", slot)
+	end
+	function api.equipLoc(link)
+		return (select(4, C_Item.GetItemInfoInstant(link)))
+	end
+	function api.canDualWield()
+		return CanDualWield ~= nil and CanDualWield() == true
 	end
 	function api.itemLevel(link)
 		local ilvl = C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(link)

@@ -3,9 +3,12 @@
 ## Unreleased
 
 - Fix: whoever logged out or reloaded within about the first 100 seconds after installing the addon could stay without shared recipes, even in later sessions, until something changed (a level, a new recipe). The next login publishes them now. After a deleted settings folder the same gap could wipe the character's recipes from the guild's data.
-- Fix: a player outside the guild could pose as a member with a crafted addon whisper, so that whispers and reagent mails for that member were addressed to them. Whispers from names the guild roster does not know are ignored now.
+- Fix: a player outside the guild could pose as a member with a crafted addon whisper, so that whispers and reagent mails for that member were addressed to them. A whisper from a name the guild roster does not know no longer counts as a message from a member.
 - Fix: umlauts and accents match in either case in the recipe search, "Unknown in guild", `!craft` and `/gtb export` too, not only in the Members tab ("öl" finds "Öl ...").
 - Fix: long `!craft` answers are no longer cut in the middle of an umlaut.
+- Fix: the wishlist notice (chat and sound) also comes when a guild member who is already online learns a wished recipe. Before, only the minimap button glowed.
+- Fix: the Upgrades tab compares a two-handed weapon with your main hand and off hand together, not with the main hand alone.
+- Fix: the Upgrades tab offers one-handed weapons for the off hand too if your character can dual wield.
 
 ## 0.25.0 (2026-12-16)
 

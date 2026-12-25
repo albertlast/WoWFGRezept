@@ -669,6 +669,47 @@ test("lost SavedVariables: owner adopts pool data, then verifies by scanning", f
 	assertConverged(world, a.guid, "after verification")
 end)
 
+test("wishlist: a notice when a member who is online learns a wished recipe", function()
+	local world, a, b, c = threeMembers()
+	a.profs[TAILORING].recipes = { [3915] = 2569 }
+	c.profs[TAILORING] = tailoring(150, { [3914] = 2568 })
+	local ca, cb = world:Login(a.guid), world:Login(b.guid)
+	local cc = world:Login(c.guid)
+	world:Run(60)
+	ca:OpenTradeSkill(TAILORING)
+	cc:OpenTradeSkill(TAILORING)
+	world:Run(60)
+	local function notices()
+		local n, last = 0, nil
+		for _, line in ipairs(world.log) do
+			if line:find("^Bert") and line:find("can craft: ", 1, true) then n, last = n + 1, line end
+		end
+		return n, last
+	end
+	cb.ns.Wishlist.Toggle(3914)
+	world:Run(60)
+	eq((notices()), 0, "Cleo knew it before the wish: no news")
+	a.profs[TAILORING].recipes[3914] = 2568
+	ca:OpenTradeSkill(TAILORING)
+	world:Run(60)
+	local n, line = notices()
+	eq(n, 1, "Anna learned it")
+	truthy(line:find("Anna", 1, true) and line:find("3914", 1, true), line)
+	-- Once only; and a paused wish stays silent, also when resumed.
+	cb.ns.Emit("RecordsChanged")
+	world:Run(60)
+	eq((notices()), 1, "not again")
+	cb.ns.Wishlist.Toggle(3999)
+	cb.ns.Wishlist.SetPaused(3999, true)
+	world:Run(10)
+	a.profs[TAILORING].recipes[3999] = 2570
+	ca:OpenTradeSkill(TAILORING)
+	world:Run(60)
+	cb.ns.Wishlist.SetPaused(3999, false)
+	world:Run(60)
+	eq((notices()), 1, "paused")
+end)
+
 test("first session ends inside the adoption window: the next one publishes", function()
 	local world, a, b = threeMembers()
 	world:Login(b.guid)
