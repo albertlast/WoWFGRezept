@@ -4,8 +4,9 @@ it (GetAllRecipeIDs). That is static game data, the same for everyone with
 the profession, so the account keeps one list per profession:
   ns.db.recipeLists[skillLine] = { b = game build, own = true | nil, l = { recipeID, ... } (sorted) }
 own: read from our own window (Scanner). A list from a guild member never
-replaces it. A list of another game build counts as missing: a patch can
-add recipes.
+replaces it. A list of another game build is outdated (a patch can add
+recipes): it is asked for again and never passed on, but shown until the new
+one arrives.
 
 The Recipes tab's "Unknown in guild" switch shows every listed recipe that
 nobody in the guild knows (Search/Unknown.lua). Lists of professions this
@@ -25,6 +26,7 @@ local _, ns = ...
 local Util, Store, Roster = ns.Util, ns.Store, ns.Roster
 local Catalog = {
 	requested = {}, -- [skillLine] = { at = GetTime(), first = GetTime(), tried = { [guid] = true } }
+	noSource = {},  -- [skillLine] = true: nobody online can send it (last round)
 	shownUntil = 0, -- GetTime() until which missing lists are asked for
 }
 ns.Catalog = Catalog
@@ -50,11 +52,17 @@ function Catalog.Recipes(skillLine)
 	return nil
 end
 
--- Professions with a current list.
+-- The list to show: the current one, else that of an earlier game build; or nil.
+function Catalog.List(skillLine)
+	local e = ns.db.recipeLists[skillLine]
+	return e and e.l or nil
+end
+
+-- Professions with a list to show.
 function Catalog.SkillLines()
 	local out = {}
 	for sl in pairs(ns.db.recipeLists) do
-		if Catalog.Recipes(sl) then out[#out + 1] = sl end
+		out[#out + 1] = sl
 	end
 	table.sort(out)
 	return out
@@ -82,6 +90,7 @@ function Catalog.Set(skillLine, ids, own)
 		end
 	end
 	Catalog.requested[skillLine] = nil
+	Catalog.noSource[skillLine] = nil
 	if same then return false end
 	ns.db.recipeLists[skillLine] = { b = build, own = own or nil, l = list }
 	ns.Emit("RecipeListsChanged", skillLine)
@@ -140,6 +149,12 @@ function Catalog.Missing()
 	return out
 end
 
+-- True while a missing list is on its way (asked for, or about to be);
+-- false if nobody online can send it. RecipeListsStatus reports changes.
+function Catalog.IsLoading(skillLine)
+	return not Catalog.noSource[skillLine]
+end
+
 local function online(guid)
 	local m = Roster.Get(guid)
 	return m ~= nil and m.online == true
@@ -163,6 +178,7 @@ function Catalog.RequestMissing()
 	if #missing == 0 then return end
 	local now, self = GetTime(), UnitGUID("player")
 	local byTarget, targets = {}, {}
+	local statusChanged = false
 	for _, sl in ipairs(missing) do
 		local req = Catalog.requested[sl]
 		if req and now - req.first > Catalog.RESET then
@@ -197,6 +213,12 @@ function Catalog.RequestMissing()
 				tried[target] = true
 				Catalog.requested[sl] = { at = now, first = req and req.first or now, tried = tried }
 			end
+			-- Candidates left over (MAX_TARGETS) are asked in the next round.
+			local none = #candidates == 0 or nil
+			if Catalog.noSource[sl] ~= none then
+				Catalog.noSource[sl] = none
+				statusChanged = true
+			end
 		end
 	end
 	for _, guid in ipairs(targets) do
@@ -204,6 +226,7 @@ function Catalog.RequestMissing()
 		ns.Protocol.RequestLists(guid, byTarget[guid])
 	end
 	ns.ScheduleEarliest("recipeLists", Catalog.RETRY + 1, Catalog.RequestMissing)
+	if statusChanged then ns.Emit("RecipeListsStatus") end
 end
 
 -- The Recipes tab shows the unknown recipes: missing lists are asked for
@@ -213,4 +236,4 @@ function Catalog.Shown()
 	ns.ScheduleEarliest("recipeLists", 2, Catalog.RequestMissing)
 end
 
-ns.On("GuildChanged", function() Catalog.requested = {} end)
+ns.On("GuildChanged", function() Catalog.requested, Catalog.noSource = {}, {} end)

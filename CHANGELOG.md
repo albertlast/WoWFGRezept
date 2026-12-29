@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- "Unknown in guild": after a game update the recipe lists of professions you do not have stay visible until the new ones have arrived. Before, every update emptied them, and they were only loaded once you opened the list.
+- "Unknown in guild": a line above the list now says that recipe lists are being loaded from the guild and how many are left, or that nobody online can send them right now.
+
 ## 0.26.0 (2026-12-25)
 
 - Fix: whoever logged out or reloaded within about the first 100 seconds after installing the addon could stay without shared recipes, even in later sessions, until something changed (a level, a new recipe). The next login publishes them now. After a deleted settings folder the same gap could wipe the character's recipes from the guild's data.

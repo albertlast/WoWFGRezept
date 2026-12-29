@@ -9,7 +9,7 @@ local Index, Util, Catalog = ns.Index, ns.Util, ns.Catalog
 local Unknown = {}
 ns.Unknown = Unknown
 
-local skillOf -- [recipeID] = skillLine, from the current lists
+local skillOf -- [recipeID] = skillLine, from the lists
 
 ns.On("RecipeListsChanged", function() skillOf = nil end)
 
@@ -17,7 +17,7 @@ local function lookup()
 	if not skillOf then
 		skillOf = {}
 		for _, sl in ipairs(Catalog.SkillLines()) do
-			for _, rid in ipairs(Catalog.Recipes(sl)) do skillOf[rid] = sl end
+			for _, rid in ipairs(Catalog.List(sl)) do skillOf[rid] = sl end
 		end
 	end
 	return skillOf
@@ -32,7 +32,8 @@ end
 --[[
 Like Index.Search, over the unknown recipes: { recipeID, itemID, skillLine,
 name, count, unknown = true }; count shows the skill at which the recipe
-turns grey, when known. Missing lists are asked from the guild (Catalog).
+turns grey, when known. Missing and outdated lists are asked from the guild
+(Catalog); an outdated one is shown meanwhile.
 ]]
 function Unknown.Search(text, skillLine)
 	Index.Ensure()
@@ -41,7 +42,7 @@ function Unknown.Search(text, skillLine)
 	local results = {}
 	for _, sl in ipairs(Catalog.SkillLines()) do
 		if skillLine == 0 or sl == skillLine then
-			for _, rid in ipairs(Catalog.Recipes(sl)) do
+			for _, rid in ipairs(Catalog.List(sl)) do
 				if not Index.byRecipe[rid] then
 					local name = Index.RecipeName(rid) or ("#" .. rid)
 					if needle == "" or Util.Lower(name):find(needle, 1, true) then

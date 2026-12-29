@@ -2319,6 +2319,7 @@ test("recipe lists: with only older versions online nobody is asked", function()
 	eq(#asked, 0)
 	eq(world.byType.L, nil)
 	eq(table.concat(cc.ns.Catalog.Missing(), ","), tostring(ALCHEMY), "still missing")
+	falsy(cc.ns.Catalog.IsLoading(ALCHEMY), "nobody can send it")
 end)
 
 test("recipe lists: a member without the list stays silent, the next one is asked", function()
@@ -2352,6 +2353,48 @@ test("recipe lists: taken only when asked for, from the same build, never over t
 	cl.c.env.GetBuildInfo = function() return "1.60.2", "71000" end
 	eq(Catalog.Recipes(ALCHEMY), nil)
 	world:Run(1)
+end)
+
+test("recipe lists: after a game update the old list is shown until the new one arrives", function()
+	local world, cl, asked = listWorld(35)
+	local Catalog, Unknown = cl.c.ns.Catalog, cl.c.ns.Unknown
+	local function shown()
+		local ids = {}
+		for _, r in ipairs(Unknown.Search("", 0)) do ids[#ids + 1] = r.recipeID end
+		table.sort(ids)
+		return table.concat(ids, ",")
+	end
+	eq(shown(), "", "nothing before the first list")
+	truthy(Catalog.IsLoading(ALCHEMY), "loading from the first moment")
+	world:Run(30)
+	eq(shown(), "2330,2331")
+	eq(#asked, 1)
+
+	-- The update: everyone has the new build, Anna has not opened her window.
+	for _, client in pairs(cl) do client.env.GetBuildInfo = function() return "1.60.2", "71000" end end
+	eq(shown(), "2330,2331", "the old list stays")
+	truthy(Unknown.Is(2331))
+	eq(table.concat(Catalog.Missing(), ","), tostring(ALCHEMY), "but is asked for again")
+	eq(Catalog.ToWire(ALCHEMY), nil, "and not passed on")
+	eq(cl.a.ns.Catalog.ToWire(ALCHEMY), nil)
+	local changes = 0
+	cl.c.ns.On("RecipeListsStatus", function() changes = changes + 1 end)
+	world:Run(30)
+	truthy(Catalog.IsLoading(ALCHEMY), "Anna is asked")
+	world:Run(60)
+	falsy(Catalog.IsLoading(ALCHEMY), "Anna stayed silent, nobody else has it")
+	eq(changes, 1)
+	eq(shown(), "2330,2331")
+
+	-- Anna opens her window; there is a new recipe.
+	cl.a.char.profs[ALCHEMY].unlearned[2332] = true
+	cl.a:OpenTradeSkill(ALCHEMY)
+	for _ = 1, 12 do
+		shown()
+		world:Run(60)
+	end
+	eq(shown(), "2330,2331,2332", "the new list")
+	eq(#Catalog.Missing(), 0)
 end)
 
 test("grey skills travel with the record (order of the recipe list)", function()

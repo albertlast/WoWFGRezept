@@ -890,6 +890,20 @@ test("Recipes tab: the unknown-in-guild switch lists listed recipes nobody in th
 	eq(recipeIDs(), "3914,3916", "switch off: the guild's recipes")
 	ns.UI.ShowUnknownRecipes(true)
 	eq(recipeIDs(), "3917,3918", "switch on: listed, nobody knows them")
+	eq(ns.UI.RecipeListStatus(), nil, "no list is missing")
+	-- After a game update: the same list, and a line that it is being loaded.
+	local buildInfo = cb.env.GetBuildInfo
+	cb.env.GetBuildInfo = function() return "1.60.2", "71000" end
+	ns.UI.Refresh()
+	eq(recipeIDs(), "3917,3918", "the previous list stays")
+	truthy(ns.UI.RecipeListStatus():find("Loading recipe lists from the guild: 1 left", 1, true), ns.UI.RecipeListStatus())
+	ns.Catalog.noSource[197] = true
+	ns.UI.Refresh()
+	truthy(ns.UI.RecipeListStatus():find("without a current recipe list: 1", 1, true), ns.UI.RecipeListStatus())
+	ns.Catalog.noSource[197] = nil
+	cb.env.GetBuildInfo = buildInfo
+	ns.UI.Refresh()
+	eq(ns.UI.RecipeListStatus(), nil)
 	truthy(ns.Unknown.Is(3917))
 	falsy(ns.Unknown.Is(3914), "Anna knows it")
 	falsy(ns.Unknown.Is(123456), "in no list")

@@ -318,6 +318,33 @@ local function selectRecipe(recipeID)
 	state.selected = recipeID
 end
 
+-- The line above the list while recipe lists are missing or outdated
+-- (Catalog): loading, or nobody online can send them. The list moves down
+-- for it. Returns the text for an empty list, or nil if nothing is missing.
+local function refreshListStatus()
+	local missing, loading, nothing = {}, 0, nil
+	if state.unknown then
+		for _, sl in ipairs(ns.Catalog.Missing()) do
+			if state.skillLine == 0 or sl == state.skillLine then
+				missing[#missing + 1] = sl
+				local isLoading = ns.Catalog.IsLoading(sl)
+				if isLoading then loading = loading + 1 end
+				if not ns.Catalog.List(sl) and (isLoading or not nothing) then
+					nothing = isLoading and L.UNKNOWN_WAITING or L.UNKNOWN_NO_SOURCE
+				end
+			end
+		end
+	end
+	local m = ui.missing
+	m.skillLines = missing
+	m.text = loading > 0 and "|cffffd100" .. L.UNKNOWN_LOADING:format(loading) .. "|r"
+		or "|cff999999" .. L.UNKNOWN_MISSING:format(#missing) .. "|r"
+	m.fs:SetText(m.text)
+	m:SetShown(#missing > 0)
+	ui.results.box:SetPoint("TOPLEFT", 4, #missing > 0 and -50 or -32)
+	return nothing
+end
+
 local function refresh(_, arg)
 	if arg then
 		state.text = arg
@@ -337,16 +364,7 @@ local function refresh(_, arg)
 	ui.crafterClear:SetShown(state.crafter ~= nil)
 	ui.results:SetData(RecipeList.Rows(results, state.skillLine == 0, isOpen, not searching()))
 	ui.unknown:Refresh()
-	-- Professions whose recipe list has not arrived yet (Catalog).
-	local missing = {}
-	if state.unknown then
-		for _, sl in ipairs(ns.Catalog.Missing()) do
-			if state.skillLine == 0 or sl == state.skillLine then missing[#missing + 1] = sl end
-		end
-	end
-	ui.missing.skillLines = missing
-	ui.missing.fs:SetText(L.UNKNOWN_MISSING:format(#missing))
-	ui.missing:SetShown(#missing > 0)
+	local nothingYet = refreshListStatus()
 	-- Categories are asked for the guild's recipes only.
 	for _, r in ipairs(state.unknown and {} or results) do
 		if not Categories.Of(r.recipeID) then
@@ -354,7 +372,7 @@ local function refresh(_, arg)
 			break
 		end
 	end
-	ui.empty:SetText(#missing > 0 and L.UNKNOWN_WAITING or L.NO_RESULTS)
+	ui.empty:SetText(nothingYet or L.NO_RESULTS)
 	ui.empty:SetShown(#results == 0)
 	ui.profession:GenerateMenu()
 	refreshDetail()
@@ -414,18 +432,20 @@ local function build(content)
 	end)
 	ui.unknown:SetScript("OnLeave", GameTooltip_Hide)
 
-	-- With the switch on: how many professions still lack their recipe list
-	-- (asked from guild members), the names in the tooltip.
+	-- With the switch on, above the list: recipe lists being loaded from
+	-- guild members, the professions in the tooltip (refreshListStatus).
 	ui.missing = CreateFrame("Button", nil, content)
-	ui.missing:SetSize(110, 20)
-	ui.missing:SetPoint("LEFT", ui.unknown.label, "RIGHT", 12, 0)
-	ui.missing.fs = W.Text(ui.missing, "GameFontDisableSmall")
+	ui.missing:SetSize(320, 16)
+	ui.missing:SetPoint("TOPLEFT", 8, -30)
+	ui.missing.fs = W.Text(ui.missing)
 	ui.missing.fs:SetAllPoints()
 	ui.missing:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText(L.UNKNOWN_MISSING:format(#(self.skillLines or {})))
 		for _, sl in ipairs(self.skillLines or {}) do
-			GameTooltip:AddLine(Index.SkillLineName(sl), 1, 1, 1)
+			local status = ns.Catalog.IsLoading(sl) and L.UNKNOWN_STATUS_LOADING or L.UNKNOWN_STATUS_NO_SOURCE
+			if ns.Catalog.List(sl) then status = status .. ", " .. L.UNKNOWN_STATUS_OLD end
+			GameTooltip:AddDoubleLine(Index.SkillLineName(sl), status, 1, 1, 1, 0.6, 0.6, 0.6)
 		end
 		GameTooltip:AddLine(L.UNKNOWN_MISSING_HINT, nil, nil, nil, true)
 		GameTooltip:Show()
@@ -725,6 +745,11 @@ end
 function ns.UI.ShowUnknownRecipes(on)
 	ns.UI.Show("search")
 	setUnknown(on and true or false)
+end
+
+-- For tests: the line above the list about missing recipe lists, or nil.
+function ns.UI.RecipeListStatus()
+	return #ui.missing.skillLines > 0 and ui.missing.text or nil
 end
 
 -- For tests: how many recipes Back can return through.
