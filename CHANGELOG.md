@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.27.0 (2026-12-29)
 
 - "Unknown in guild": after a game update the recipe lists of professions you do not have stay visible until the new ones have arrived. Before, every update emptied them, and they were only loaded once you opened the list.
 - "Unknown in guild": a line above the list now says that recipe lists are being loaded from the guild and how many are left, or that nobody online can send them right now.

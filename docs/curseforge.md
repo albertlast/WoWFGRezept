@@ -87,18 +87,23 @@ Source code and issues: https://github.com/albertlast/WoWFGRezept
 Questions or bugs? Use the comments, the GitHub issues or message the author.
 ```
 
-## File upload (0.26.0)
+## File upload (0.27.0)
 
-Done by the release workflow (tag `v0.26.0`); for a manual upload:
+Done by the release workflow (tag `v0.27.0`); for a manual upload:
 
-- File: `dist/GuildTradebook-0.26.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
+- File: `dist/GuildTradebook-0.27.0.zip` (one root folder `GuildTradebook`, matching `GuildTradebook.toc`)
 - Release type: Release
-- Display name: `0.26.0`
+- Display name: `0.27.0`
 - Game version: World of Warcraft: Forever; the TOC says `## Interface: 16001`
 
 ### Changelog (Markdown)
 
 ```markdown
+## 0.27.0
+
+- "Unknown in guild": after a game update the recipe lists stay visible until the new ones have arrived from the guild. Before, every update emptied the lists of professions you do not have.
+- "Unknown in guild": a line above the list says that recipe lists are being loaded and how many are left, or that nobody online can send them right now.
+
 ## 0.26.0
 
 - Fix: whoever logged out or reloaded within about 100 seconds after installing the addon could stay without shared recipes. The next login publishes them now.
@@ -283,6 +288,11 @@ Fragen oder Fehler? Schreib einen Kommentar, ein GitHub-Issue oder melde dich be
 ### Changelog (Markdown)
 
 ```markdown
+## 0.27.0
+
+- „In der Gilde unbekannt“: Nach einem Spielupdate bleiben die Rezeptlisten sichtbar, bis die neuen aus der Gilde da sind. Bisher leerte jedes Update die Listen der Berufe, die du nicht hast.
+- „In der Gilde unbekannt“: Eine Zeile über der Liste zeigt, dass Rezeptlisten geladen werden und wie viele noch fehlen, oder dass sie gerade niemand schicken kann, der online ist.
+
 ## 0.26.0
 
 - Fix: Wer sich innerhalb von etwa 100 Sekunden nach der Installation ausgeloggt oder neu geladen hat, konnte ohne geteilte Rezepte bleiben. Der nächste Login teilt sie jetzt.
